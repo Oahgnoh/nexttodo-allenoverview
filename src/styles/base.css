@@ -1,5 +1,5 @@
-/* Shared base for the overview panel. Only NextTodo's public theme variables are used for colour,
-   type, corners and spacing, so the panel follows the theme, light/dark, accent and text size. */
+/* Shared base for the overview strip. Only NextTodo's public theme variables are used for colour,
+   type, corners and spacing, so the strip follows the theme, light/dark, accent and text size. */
 
 .nv,
 .nv *,
@@ -9,14 +9,22 @@
 }
 
 .nv {
+  /* The strip measures itself, not the window: `cqw` sizes follow the panel's own width. */
+  container-type: inline-size;
+  /* Sits where NextTodo's own cards sit: inset or edge to edge as the app's cards are. */
+  margin-inline: var(--nt-card-margin, 0px);
   min-width: 0;
   color: var(--nt-text);
   font-family: var(--nt-font);
+  /* Labels, captions and units are in `em`, so they follow the app's text size; the big numerals
+     keep sizing against the strip's width instead. */
+  font-size: var(--nt-font-size, 16px);
   line-height: var(--nt-line-height, 1.4);
   cursor: default;
+  text-align: left;
 }
 
-.nv .strip-num {
+.nv .nv-num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }

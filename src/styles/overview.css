@@ -1,0 +1,516 @@
+/* The three overview styles. All of them are one card in NextTodo's own idiom, drawn from the same
+   tokens as the app's cards (surface, corner, edge, horizontal margin) so they line up with the list
+   under them in every theme. Hosts before API 1.2 have no shape tokens; --nt-group and --nt-radius
+   exist there, the edge falls back to none and the margin to 0, which is how their cards look.
+
+     A  .nv-ledger    four equal columns, big numerals, one composition bar underneath (default)
+     B  .nv-headline  the most urgent number as a headline, the other three beside it
+     C  .nv-line      label and number on one baseline, the shortest of the three
+
+   Every style reads its order from the list below: overdue, today, planned, done. */
+
+/* ---------- Shared ---------- */
+
+.nv .nv-card {
+  overflow: hidden;
+  background: var(--nt-group);
+  border-radius: var(--nt-radius, 14px);
+  box-shadow: var(--nt-card-edge, none);
+  -webkit-backdrop-filter: var(--nt-card-backdrop, none);
+  backdrop-filter: var(--nt-card-backdrop, none);
+}
+
+/* One colour per dimension: warm for today, red for overdue, accent-green for done. A zero drops
+   the accent and steps back so the eye goes to what is left to do. */
+.nv .tone-today {
+  --tone: var(--nt-warn);
+}
+
+.nv .tone-overdue {
+  --tone: var(--nt-error);
+}
+
+.nv .tone-planned {
+  --tone: var(--nt-outline);
+}
+
+.nv .tone-done {
+  --tone: var(--nt-success);
+}
+
+.nv .tone-overdue.is-zero,
+.nv .tone-today.is-zero,
+.nv .tone-planned.is-zero,
+.nv .tone-done.is-zero {
+  --tone: var(--nt-outline);
+}
+
+.nv .nv-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.nv .nv-label {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.75em;
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--nt-text-variant);
+}
+
+.nv.is-wide .nv-label {
+  font-size: 0.8125em;
+}
+
+.nv .nv-num {
+  font-family: var(--nt-title-font, var(--nt-font));
+  font-weight: var(--nt-title-weight, 700);
+  letter-spacing: var(--nt-title-tracking, normal);
+  white-space: nowrap;
+  color: var(--nt-text);
+}
+
+.nv .tone-overdue:not(.is-zero) .nv-num {
+  color: var(--nt-error);
+}
+
+.nv .is-zero .nv-num {
+  color: var(--nt-text-variant);
+}
+
+.nv .nv-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nv .nv-unit {
+  font-size: 0.6875em;
+  line-height: 1;
+  color: var(--nt-text-variant);
+}
+
+/* Captions only when there is room; on a phone the big number and the bar carry the meaning. */
+.nv .nv-cap {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.75em;
+  line-height: 1.3;
+  color: var(--nt-text-variant);
+}
+
+.nv.is-wide .nv-cap {
+  display: block;
+}
+
+/* One honest composition bar under the columns: done, overdue, today and the rest of planned, each
+   a share of every task, so the segments add up to 100% and a full bar means a finished list. */
+.nv .nv-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 10px;
+}
+
+.nv.is-wide .nv-progress {
+  gap: 12px;
+  padding: 7px 20px 12px;
+}
+
+.nv .nv-bar {
+  flex: 1;
+  display: flex;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--nt-surface-high);
+}
+
+.nv .nv-seg {
+  flex: 0 0 0;
+  min-width: 2px;
+}
+
+.nv .nv-seg-done {
+  background: var(--nt-success);
+}
+
+.nv .nv-seg-overdue {
+  background: var(--nt-error);
+}
+
+.nv .nv-seg-today {
+  background: var(--nt-warn);
+}
+
+.nv .nv-seg-other {
+  background: color-mix(in srgb, var(--nt-outline) 60%, var(--nt-group));
+}
+
+.nv .nv-pct {
+  flex: none;
+  font-size: 0.6875em;
+  line-height: 1.2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--nt-success);
+  white-space: nowrap;
+}
+
+.nv.is-wide .nv-pct {
+  font-size: 0.75em;
+}
+
+.nv .nv-pct.is-muted {
+  font-weight: 500;
+  color: var(--nt-text-variant);
+}
+
+/* ---------- A · Ledger (default) ---------- */
+
+.nv-ledger .ledger-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.nv-ledger .ledger-cell {
+  --pad-top: 11px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--pad-top) 8px 5px;
+}
+
+.nv-ledger .ledger-cell:first-child {
+  padding-left: 16px;
+}
+
+.nv-ledger .ledger-cell:last-child {
+  padding-right: 16px;
+}
+
+/* Column rules: the same hairline as the list's row separators (half a pixel of the outline
+   variant), running from the top of the labels down to the bar. */
+.nv-ledger .ledger-cell + .ledger-cell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--pad-top);
+  bottom: 0;
+  width: 0.5px;
+  background: var(--nt-outline-variant);
+}
+
+.nv-ledger.is-wide .ledger-cell {
+  --pad-top: 13px;
+  gap: 5px;
+  padding: var(--pad-top) 12px 5px;
+}
+
+.nv-ledger.is-wide .ledger-cell:first-child {
+  padding-left: 20px;
+}
+
+.nv-ledger.is-wide .ledger-cell:last-child {
+  padding-right: 20px;
+}
+
+.nv-ledger .ledger-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.nv-ledger .ledger-head .nv-cap {
+  margin-left: auto;
+  padding-left: 6px;
+}
+
+.nv-ledger .nv-progress {
+  padding: 5px 16px 9px;
+}
+
+/* Measured against the strip's own width; the vw line stays for engines without container query
+   units. A fixed line box keeps the strip's height when numerals step down for four-digit figures. */
+.nv-ledger .nv-num {
+  font-size: clamp(24px, 7vw, 28px);
+  font-size: clamp(24px, 7.6cqw, 28px);
+  line-height: 32px;
+}
+
+.nv-ledger.is-wide .nv-num {
+  font-size: 31px;
+  line-height: 36px;
+}
+
+.nv-ledger.is-tight:not(.is-wide) .nv-num {
+  font-size: clamp(18px, 5.6vw, 25px);
+  font-size: clamp(18px, 6cqw, 25px);
+}
+
+.nv-ledger.is-tight:not(.is-wide) .nv-unit {
+  display: none;
+}
+
+.nv-ledger.is-wide .nv-progress {
+  padding: 4px 20px 9px;
+}
+
+/* ---------- B · Headline ---------- */
+
+.nv-headline .headline-top {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  padding: 10px 16px 0;
+}
+
+.nv-headline .headline-hero {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nv-headline .headline-kicker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nv-headline .headline-num {
+  font-size: clamp(30px, 10vw, 36px);
+  font-size: clamp(30px, 9.4cqw, 36px);
+  line-height: 38px;
+}
+
+.nv-headline .headline-hero .nv-figure {
+  gap: 2px;
+}
+
+.nv-headline .headline-herocap {
+  display: none;
+  margin-top: 1px;
+  font-size: 0.75em;
+  line-height: 1.3;
+  color: var(--nt-text-variant);
+  white-space: nowrap;
+}
+
+.nv-headline.is-wide .headline-herocap {
+  display: block;
+}
+
+.nv-headline .headline-side {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  row-gap: 1px;
+}
+
+.nv-headline .headline-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nv-headline .headline-stathead {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.nv-headline .headline-snum {
+  font-size: 19px;
+  line-height: 19px;
+}
+
+.nv-headline .headline-statfigure {
+  flex: none;
+}
+
+.nv-headline .headline-statcap {
+  margin-top: 2px;
+}
+
+.nv-headline.is-tight:not(.is-wide) .headline-num {
+  font-size: clamp(24px, 7.8vw, 28px);
+  font-size: clamp(24px, 7.2cqw, 28px);
+  line-height: 34px;
+}
+
+.nv-headline.is-tight:not(.is-wide) .headline-hero .nv-unit {
+  display: none;
+}
+
+.nv-headline .nv-progress {
+  padding: 7px 16px 8px;
+}
+
+.nv-headline.is-wide .headline-top {
+  gap: 24px;
+  padding: 12px 20px 0;
+}
+
+.nv-headline.is-wide .headline-hero {
+  flex: 0 0 178px;
+}
+
+.nv-headline.is-wide .headline-num {
+  font-size: 36px;
+  line-height: 40px;
+}
+
+.nv-headline.is-wide .headline-side {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 18px;
+  align-content: start;
+}
+
+.nv-headline.is-wide .headline-stat {
+  display: block;
+}
+
+.nv-headline.is-wide .headline-snum {
+  font-size: 24px;
+  line-height: 28px;
+}
+
+.nv-headline.is-wide .headline-statfigure {
+  margin-top: 2px;
+}
+
+.nv-headline.is-wide .nv-progress {
+  padding: 8px 20px 10px;
+}
+
+/* ---------- C · Compact line ---------- */
+
+.nv-line .line-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-top: 10px;
+}
+
+.nv-line .line-cell {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 5px;
+}
+
+.nv-line .line-cell:first-child {
+  padding-left: 14px;
+}
+
+.nv-line .line-cell:last-child {
+  padding-right: 14px;
+}
+
+.nv-line .line-cell + .line-cell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.5px;
+  height: 13px;
+  margin-top: -6.5px;
+  background: var(--nt-outline-variant);
+}
+
+.nv-line .line-id {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* A step smaller than the other styles' labels: four columns of label-and-number leave no room. */
+.nv-line .nv-label {
+  font-size: 0.6875em;
+}
+
+.nv-line .line-num {
+  font-size: clamp(18px, 5.8vw, 21px);
+  font-size: clamp(18px, 5.6cqw, 21px);
+  line-height: 26px;
+}
+
+.nv-line .line-cap {
+  margin-left: auto;
+  padding-left: 4px;
+}
+
+.nv-line .nv-progress {
+  padding: 7px 16px 9px;
+}
+
+/* Three digits and up (100+) cannot share a line with their label on a narrow panel: the label
+   steps above the number, the rules run the full height, and the strip is about 82 px tall. */
+.nv-line.is-dense:not(.is-wide) .line-row {
+  padding-top: 11px;
+}
+
+.nv-line.is-dense:not(.is-wide) .line-cell {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.nv-line.is-dense:not(.is-wide) .line-cell + .line-cell::before {
+  top: 0;
+  bottom: 0;
+  height: auto;
+  margin-top: 0;
+}
+
+.nv-line.is-dense:not(.is-wide) .line-num {
+  font-size: clamp(19px, 5.8vw, 22px);
+  font-size: clamp(19px, 5.6cqw, 22px);
+}
+
+.nv-line.is-wide .line-row {
+  padding-top: 11px;
+}
+
+.nv-line.is-wide .line-cell {
+  gap: 5px;
+  padding: 0 12px;
+}
+
+.nv-line.is-wide .line-cell:first-child {
+  padding-left: 20px;
+}
+
+.nv-line.is-wide .line-cell:last-child {
+  padding-right: 20px;
+}
+
+.nv-line.is-wide .line-num {
+  font-size: 24px;
+  line-height: 28px;
+}
+
+.nv-line.is-wide .nv-progress {
+  padding: 8px 20px 11px;
+}

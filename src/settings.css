@@ -1,0 +1,42 @@
+/* Settings page of the overview plugin: a single choice inside NextTodo's own rows and segmented
+   control, then a live preview of the chosen style. Widths and type follow NextTodo's settings. */
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--nt-space);
+}
+
+h2 {
+  margin: 0 0 8px var(--nt-space);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--nt-text-variant);
+}
+
+#preview-heading {
+  margin-top: calc(var(--nt-space) * 1.5);
+}
+
+.hint {
+  margin: 8px var(--nt-space) 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--nt-text-variant);
+}
+
+.preview {
+  margin-top: 2px;
+}
+
+.preview:empty {
+  display: none;
+}
+
+.note {
+  margin: 10px var(--nt-space) 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--nt-text-variant);
+}

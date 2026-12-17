@@ -4,14 +4,14 @@
     "en": "Next overview"
   },
   "description": {
-    "zh": "在“接下来”顶部用一条四栏数字条汇总今日、计划、已逾期和已完成的事项数",
-    "en": "A compact four-column strip at the top of Next with today, planned, overdue and completed totals"
+    "zh": "在“接下来”顶部用一条可换样式的数字条汇总今日、计划、已逾期和已完成的事项数",
+    "en": "A switchable overview strip at the top of Next with today, planned, overdue and completed totals"
   },
   "author": {
     "name": "Oahgnoh",
     "url": "https://github.com/Oahgnoh"
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "api": "1.0",
   "license": "MIT",
   "categories": [
@@ -31,5 +31,6 @@
       "at": "next",
       "file": "panel.html"
     }
-  ]
+  ],
+  "settings": "settings.html"
 }
