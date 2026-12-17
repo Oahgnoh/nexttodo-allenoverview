@@ -42,34 +42,43 @@ export interface OverviewColors {
   zeroWash: string;
   track: string;
   barToday: string;
+  /** Bright end of the done tone: the bar and masthead line fill (a gradient), the ring's stroke
+   * (solid — SVG strokes take no gradients). */
+  doneFill: string;
+  doneStroke: string;
 }
 
 /** The fixed four-colour set of the overview strip, light and dark. Kept in script and written as
- * inline variables, like the heatmap palettes, so the stylesheet itself only names roles. Done is
- * the heatmap's pine green; every deep-on-wash pair clears 4.5:1, and every deep on the card
- * clears 5:1. */
+ * inline variables, like the heatmap palettes, so the stylesheet itself only names roles. Berry
+ * red / tangerine / emerald / violet: every deep-on-wash pair clears 4.5:1, and every deep on the
+ * card clears 5:1. Done's fills sit a step brighter than its text (`doneFill`, `doneStroke`). */
 export const OVERVIEW_COLORS: Record<"light" | "dark", OverviewColors> = {
   light: {
-    overdue: { deep: "#a8201a", wash: "#f9dfdb" },
-    today: { deep: "#96520a", wash: "#fcebd4" },
-    done: { deep: "#1f7a58", wash: "#e2f2e9" },
-    plan: { deep: "#2c3a33", wash: "#eaf0ec" },
-    zeroWash: "#eef2ef",
-    track: "#e7ece8",
-    barToday: "#b8630c",
+    overdue: { deep: "#be123c", wash: "#ffe4e9" },
+    today: { deep: "#c2410c", wash: "#fff0e0" },
+    done: { deep: "#047857", wash: "#d1fae5" },
+    plan: { deep: "#6d28d9", wash: "#ede9fe" },
+    zeroWash: "#f1f2f8",
+    track: "#eef0f6",
+    barToday: "#ea580c",
+    doneFill: "linear-gradient(90deg, #10b981, #34d399)",
+    doneStroke: "#10b981",
   },
   dark: {
-    overdue: { deep: "#ff9d94", wash: "#3d2320" },
-    today: { deep: "#ffb870", wash: "#3b2c1b" },
-    done: { deep: "#78d1a5", wash: "#1d3b30" },
-    plan: { deep: "#dbe5df", wash: "#252e29" },
-    zeroWash: "#232b27",
-    track: "#2c3631",
-    barToday: "#ffb870",
+    overdue: { deep: "#fda4af", wash: "#451a24" },
+    today: { deep: "#fdba74", wash: "#432612" },
+    done: { deep: "#6ee7b7", wash: "#064e3b" },
+    plan: { deep: "#c4b5fd", wash: "#2c1b5c" },
+    zeroWash: "#262a38",
+    track: "#2b3040",
+    barToday: "#fb923c",
+    doneFill: "linear-gradient(90deg, #34d399, #6ee7b7)",
+    doneStroke: "#34d399",
   },
 };
 
-/** Writes the four tones, the zero wash, the track and the bar's today segment onto the strip. */
+/** Writes the four tones, the zero wash, the track, the done fill and the bar's today segment onto
+ * the strip. */
 export function applyOverviewColors(el: HTMLElement, dark: boolean): void {
   const colors = dark ? OVERVIEW_COLORS.dark : OVERVIEW_COLORS.light;
   const set = (name: string, value: string): void => el.style.setProperty(name, value);
@@ -80,6 +89,8 @@ export function applyOverviewColors(el: HTMLElement, dark: boolean): void {
   set("--ov-zero-wash", colors.zeroWash);
   set("--ov-track", colors.track);
   set("--ov-bar-today", colors.barToday);
+  set("--ov-done-fill", colors.doneFill);
+  set("--ov-done-stroke", colors.doneStroke);
 }
 
 /** The root every style shares: a container for `cqw` sizing, marked with the style and the density. */

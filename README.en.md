@@ -62,7 +62,7 @@ Updates are checked automatically; you can also download `plugin.zip` from [Rele
 
 ## Versions
 
-Currently **v1.6.2**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases) for the full history.
+Currently **v1.7.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases) for the full history.
 
 ## Development
 

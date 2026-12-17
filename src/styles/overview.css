@@ -7,11 +7,13 @@
      B  .nv-ring      a ring with today's rate in the middle, four numbers beside it
      C  .nv-masthead  the rate as a big masthead over a full-width line, four numerals below
 
-   The four tones (overdue brick red, today amber, done pine green, plan ink) and their washes are
-   written onto `.nv` as inline `--ov-*` variables by the script, light or dark with the theme, so
-   the stylesheet itself only names roles. Every style orders the numbers overdue, today's to-do,
+   The four tones (overdue berry red, today tangerine, done emerald, plan violet) and their washes
+   are written onto `.nv` as inline `--ov-*` variables by the script, light or dark with the theme,
+   so the stylesheet itself only names roles. Every style orders the numbers overdue, today's to-do,
    done today, today's total. The bar or ring is only about today: done (green) and still due
-   (amber). A zero steps back to neutral numerals and a neutral tile. */
+   (amber). Done's text takes the deep emerald; its fills take a brighter step — `--ov-done-fill`
+   for the bar's gradient, `--ov-done-stroke` for the ring (SVG strokes take no gradients).
+   A zero steps back to neutral numerals and a neutral tile. */
 
 /* ---------- Shared ---------- */
 
@@ -95,7 +97,7 @@
 }
 
 .nv .nv-seg-done {
-  background: var(--ov-done);
+  background: var(--ov-done-fill);
 }
 
 .nv .nv-seg-today {
@@ -262,7 +264,7 @@
 }
 
 .nv-ring .ring-arc.ring-done {
-  stroke: var(--ov-done);
+  stroke: var(--ov-done-stroke);
 }
 
 .nv-ring .ring-arc.ring-today {

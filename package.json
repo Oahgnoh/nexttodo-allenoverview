@@ -5,12 +5,13 @@
   "scripts": {
     "dev": "nexttodo-plugin dev",
     "build": "tsc && nexttodo-plugin build && node scripts/pack-intro.mjs",
-    "check": "nexttodo-plugin check"
+    "check": "nexttodo-plugin check",
+    "docs": "node scripts/docs-shots.mjs"
   },
   "devDependencies": {
     "@nexttodo/plugin": "^1.2.2",
     "typescript": "^6.0.3",
     "vite": "^8.3.5"
   },
-  "version": "1.6.2"
+  "version": "1.7.0"
 }

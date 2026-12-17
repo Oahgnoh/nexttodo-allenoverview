@@ -62,7 +62,7 @@ https://github.com/Oahgnoh/nexttodo-allenoverview
 
 ## 版本
 
-当前 **v1.6.2**，更新记录见 [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases)。
+当前 **v1.7.0**，更新记录见 [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases)。
 
 ## 开发
 
