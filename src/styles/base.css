@@ -28,3 +28,10 @@
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
+
+/* The panel's cards stacked with a little air between them, never touching. */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

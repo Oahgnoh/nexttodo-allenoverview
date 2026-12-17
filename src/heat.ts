@@ -1,9 +1,6 @@
 // Completion history for the heatmap: how many tasks were finished on each day, the two grids
 // (rolling year / calendar year), the fixed intensity levels and the six palettes.
 
-import type { Data } from "@nexttodo/plugin";
-import { dayOf, mineOf } from "./summary";
-
 export type Mode = "rolling" | "year";
 
 /** In the order the settings page offers them. */
@@ -94,36 +91,7 @@ function daysBetween(from: string, to: string): number {
   );
 }
 
-/* ---------- Daily counts ---------- */
-
-/** Tasks finished on each local day, as `YYYY-MM-DD`: tasks done and not given up (`done_at`) plus
- * every recorded completion of a repeating task (`completions[].done`, deleted ones left out),
- * counting only the user's own tasks, the same set the overview strip counts. */
-export function completionCounts(data: Data): Map<string, number> {
-  const mine = mineOf(data);
-  const tasks = data.tasks ?? [];
-  const byId = new Map(tasks.map((t) => [t.id, t] as const));
-  const counts = new Map<string, number>();
-  const add = (day: string): void => {
-    counts.set(day, (counts.get(day) ?? 0) + 1);
-  };
-
-  for (const task of tasks) {
-    if (task.status !== "done" || typeof task.done_at !== "number") continue;
-    if (!mine(task)) continue;
-    add(dayOf(new Date(task.done_at)));
-  }
-
-  for (const record of data.completions ?? []) {
-    if (!record || record.deleted) continue;
-    if (typeof record.done !== "string") continue;
-    const task = byId.get(record.task_id);
-    if (!task || !mine(task)) continue;
-    add(record.done);
-  }
-
-  return counts;
-}
+/* ---------- Years ---------- */
 
 /** Years worth offering in the calendar-year layout: this year, plus any earlier year with a
  * completion on record, newest first. */

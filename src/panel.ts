@@ -5,10 +5,10 @@ import "./styles/base.css";
 import "./styles/overview.css";
 import "./styles/heatmap.css";
 import type { Data } from "@nexttodo/plugin";
-import { completionCounts, yearsOf } from "./heat";
+import { yearsOf } from "./heat";
 import { bindHeatTooltip, renderHeatmap } from "./heatmap";
 import { DEFAULT_PREFS, readPrefs, type Prefs } from "./prefs";
-import { dayOf, summarize, type Summary } from "./summary";
+import { completionCounts, dayOf, summarize, type Summary } from "./summary";
 import { copy } from "./strings";
 import { renderStyle } from "./variants";
 import { within } from "./within";
@@ -74,11 +74,10 @@ function draw() {
     c.lang,
     dark,
     wide,
-    summary.today,
-    summary.planned,
     summary.overdue,
-    summary.done,
+    summary.today,
     summary.doneToday,
+    summary.plan,
     summary.pct,
     drawnDay,
     countsKey,

@@ -8,7 +8,6 @@ import "./settings.css";
 import { h } from "./dom";
 import {
   applyPalette,
-  completionCounts,
   MODES,
   PALETTES,
   yearsOf,
@@ -27,7 +26,7 @@ import {
   type Style,
 } from "./prefs";
 import { settingsText, type SettingsText } from "./settings-text";
-import { dayOf, summarize, type Summary } from "./summary";
+import { completionCounts, dayOf, summarize, type Summary } from "./summary";
 import { copy } from "./strings";
 import { renderStyle } from "./variants";
 import { within } from "./within";
@@ -38,7 +37,7 @@ const WIDE_AT = 700;
 /** How long the host gets to answer `nt.data()` before the preview falls back to the empty state. */
 const ANSWER_MS = 10000;
 
-const EMPTY: Summary = { today: 0, planned: 0, overdue: 0, done: 0, total: 0, rate: 0, pct: 0, doneToday: 0 };
+const EMPTY: Summary = { overdue: 0, today: 0, doneToday: 0, plan: 0, rate: 0, pct: 0, hasPlan: false };
 
 const main = document.querySelector<HTMLElement>("main")!;
 const cardsHeading = document.querySelector<HTMLElement>("#cards-heading")!;
@@ -117,11 +116,10 @@ function drawPreview() {
     dark,
     wide,
     today,
-    summary.today,
-    summary.planned,
     summary.overdue,
-    summary.done,
+    summary.today,
     summary.doneToday,
+    summary.plan,
     summary.pct,
     countsKey,
     years.join(","),

@@ -1,12 +1,35 @@
-// What the three styles share: the order that matches the list under the strip, the card frame,
-// the numerals, and one composition bar whose segments are shares of every task.
+// What the three styles share: the order the four numbers are shown in, the card frame, the
+// numerals, and one bar for today whose two segments are what is done and what is still to do.
 
 import { h } from "../dom";
 import type { Copy, Key } from "../strings";
 import type { Summary } from "../summary";
 
-/** Order matches the list below the strip: overdue first, then today, planned, done. */
-export const ORDER: readonly Key[] = ["overdue", "today", "planned", "done"];
+/** Today's four numbers, in the order the strip shows them: overdue first, then today's to-do,
+ * what was finished today, and today's total. */
+export const ORDER: readonly Key[] = ["overdue", "today", "done", "plan"];
+
+/** The colour tone each dimension takes: overdue red, today amber, done green, plan neutral. */
+export const TONE: Record<Key, string> = {
+  overdue: "overdue",
+  today: "today",
+  done: "done",
+  plan: "planned",
+};
+
+/** The number behind one of the four keys. */
+export function valueOf(s: Summary, key: Key): number {
+  switch (key) {
+    case "overdue":
+      return s.overdue;
+    case "today":
+      return s.today;
+    case "done":
+      return s.doneToday;
+    case "plan":
+      return s.plan;
+  }
+}
 
 /** Values with four or more digits get tighter numerals (and lose the unit) on narrow panels. */
 export const TIGHT_FROM = 1000;
@@ -15,27 +38,24 @@ export type StyleName = "ledger" | "headline" | "line";
 
 /** The root every style shares: a container for `cqw` sizing, marked with the style and the density. */
 export function root(s: Summary, c: Copy, style: StyleName, wide: boolean): HTMLElement {
-  const largest = Math.max(s.today, s.planned, s.overdue, s.done);
+  const largest = Math.max(s.overdue, s.today, s.doneToday, s.plan);
   const el = h("div", `nv nv-${style}${wide ? " is-wide" : ""}${largest >= TIGHT_FROM ? " is-tight" : ""}`);
   el.setAttribute("role", "group");
   el.setAttribute("aria-label", c.region);
   return el;
 }
 
-/** One bar for the whole list: done, overdue, today and the rest of planned, each out of total.
- * The segments add up to 100%, so a full bar means a finished list. The rate beside it is the
- * one piece of the bar a screen reader hears. */
+/** One bar for today: done today (green) and still due today (amber), each a share of today's
+ * total, so a full bar means today is finished. Overdue is not part of it — it keeps its own
+ * column. The rate beside it is the one piece of the bar a screen reader hears. */
 export function barRow(s: Summary, c: Copy, wide: boolean): HTMLElement {
   const row = h("div", "nv-progress");
   const bar = h("div", "nv-bar");
   bar.setAttribute("aria-hidden", "true");
-  if (s.total > 0) {
-    const other = Math.max(0, s.planned - s.today - s.overdue);
+  if (s.hasPlan) {
     const segs: Array<[string, number]> = [
-      ["done", s.done],
-      ["overdue", s.overdue],
+      ["done", s.doneToday],
       ["today", s.today],
-      ["other", other],
     ];
     for (const [name, value] of segs) {
       if (value <= 0) continue;
@@ -45,7 +65,7 @@ export function barRow(s: Summary, c: Copy, wide: boolean): HTMLElement {
     }
   }
   const rate = c.progress(s);
-  const pct = h("span", `nv-pct${s.total === 0 || s.pct === 0 ? " is-muted" : ""}`, c.pct(s, wide));
+  const pct = h("span", `nv-pct${!s.hasPlan || s.pct === 0 ? " is-muted" : ""}`, c.pct(s, wide));
   pct.title = rate;
   pct.setAttribute("aria-label", rate);
   row.append(bar, pct);

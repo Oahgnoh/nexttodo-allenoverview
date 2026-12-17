@@ -1,22 +1,21 @@
 import type { Data } from "@nexttodo/plugin";
 
-/** The four numbers shown at the top of Next, and what is worked out from them. */
+/** The four numbers shown at the top of Next, all about today, and what is worked out from them. */
 export interface Summary {
-  /** Open tasks due today (today's own date, not a later task's). */
-  today: number;
-  /** Every task not finished yet: ready, waiting or paused. */
-  planned: number;
-  /** Open tasks whose due date is before today. */
+  /** Open tasks whose due date is before today (paused repeating tasks aside). */
   overdue: number;
-  /** Tasks done (given up ones are not counted); `total` adds those still planned. */
-  done: number;
-  total: number;
-  /** Done / total, 0 when there is nothing yet. */
-  rate: number;
-  /** Whole percent, 0–100; 100 only when nothing is left to do. */
-  pct: number;
-  /** Tasks completed today, for a friendly note when nothing is due today. */
+  /** Open tasks due today. */
+  today: number;
+  /** Tasks finished today, including catching up on an overdue task or finishing one early. */
   doneToday: number;
+  /** Today's total: what is still due today plus what was finished today. */
+  plan: number;
+  /** Done today / today's total, 0 when nothing is planned for today. */
+  rate: number;
+  /** Whole percent, 0–100; 100 only when nothing is left for today; 0 when today has nothing. */
+  pct: number;
+  /** Whether anything is planned for today (`plan > 0`). */
+  hasPlan: boolean;
 }
 
 /** A day on this device as `YYYY-MM-DD`, as due dates are written. Never `toISOString()` (UTC). */
@@ -73,38 +72,60 @@ export function mineOf(data: Data): Mine {
   };
 }
 
-/** Summarises the tasks that are the user's, as Next and Completed count them. */
+/** Tasks finished on each local day, as `YYYY-MM-DD`: tasks done and not given up (`done_at`) plus
+ * every recorded completion of a repeating task (`completions[].done`, deleted ones left out),
+ * counting only the user's own tasks. Both the overview strip and the heatmap count the same. */
+export function completionCounts(data: Data): Map<string, number> {
+  const mine = mineOf(data);
+  const tasks = data.tasks ?? [];
+  const byId = new Map(tasks.map((t) => [t.id, t] as const));
+  const counts = new Map<string, number>();
+  const add = (day: string): void => {
+    counts.set(day, (counts.get(day) ?? 0) + 1);
+  };
+
+  for (const task of tasks) {
+    if (task.status !== "done" || typeof task.done_at !== "number") continue;
+    if (!mine(task)) continue;
+    add(dayOf(new Date(task.done_at)));
+  }
+
+  for (const record of data.completions ?? []) {
+    if (!record || record.deleted) continue;
+    if (typeof record.done !== "string") continue;
+    const task = byId.get(record.task_id);
+    if (!task || !mine(task)) continue;
+    add(record.done);
+  }
+
+  return counts;
+}
+
+/** Summarises the tasks that are the user's, focused on today: what is overdue, what is due today,
+ * what was finished today, and how much of today is done. */
 export function summarize(data: Data, today: string = dayOf(new Date())): Summary {
   const mine = mineOf(data);
 
   let todayCount = 0;
-  let planned = 0;
   let overdue = 0;
-  let done = 0;
-  let doneToday = 0;
 
   for (const task of data.tasks ?? []) {
     if (!mine(task)) continue;
-    const finished = task.status === "done" || task.status === "dropped";
-    if (!finished) {
-      if (!OPEN.has(task.status)) continue;
-      planned += 1;
-      // Paused repeating tasks are set aside on purpose: neither due today nor overdue.
-      if (task.status !== "paused" && task.due) {
-        if (task.due.date === today) todayCount += 1;
-        else if (task.due.date < today) overdue += 1;
-      }
-      continue;
-    }
-    if (task.status === "done") {
-      done += 1;
-      if (task.done_at !== null && dayOf(new Date(task.done_at)) === today) doneToday += 1;
-    }
+    if (task.status === "done" || task.status === "dropped") continue;
+    if (!OPEN.has(task.status)) continue;
+    // Paused repeating tasks are set aside on purpose: neither due today nor overdue.
+    if (task.status === "paused" || !task.due) continue;
+    if (task.due.date === today) todayCount += 1;
+    else if (task.due.date < today) overdue += 1;
   }
 
-  const total = planned + done;
-  const rate = total > 0 ? done / total : 0;
-  // 100% only once nothing is left: rounding must not claim a finished list while a task is still open.
-  const pct = total === 0 ? 0 : planned === 0 ? 100 : Math.min(99, Math.round(rate * 100));
-  return { today: todayCount, planned, overdue, done, total, rate, pct, doneToday };
+  // Every completion dated today counts, whether the task was due today, overdue or a later day,
+  // and repeating tasks' records count too, exactly as the heatmap's square for today does.
+  const doneToday = completionCounts(data).get(today) ?? 0;
+  const plan = todayCount + doneToday;
+  const rate = plan > 0 ? doneToday / plan : 0;
+  // 100% only once nothing is left for today: rounding must not claim a finished day while a task
+  // is still open. A day with nothing planned shows "—" rather than a misleading 0% or 100%.
+  const pct = plan === 0 ? 0 : todayCount === 0 ? 100 : Math.min(99, Math.round(rate * 100));
+  return { overdue, today: todayCount, doneToday, plan, rate, pct, hasPlan: plan > 0 };
 }

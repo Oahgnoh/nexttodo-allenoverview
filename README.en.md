@@ -1,29 +1,29 @@
 # Next overview
 
-Two cards at the top of Next, each of which can be switched off: an **overview strip** with today, planned (not done), overdue and done in one of three styles, and a **completion heatmap** of what was finished day by day, in one of two layouts and six palettes. No page of its own; read-only.
+Two cards at the top of Next, each of which can be switched off: an **overview strip** focused on today — overdue, to do today, done today and today's total — in one of three styles, and a **completion heatmap** of what was finished day by day, in one of two layouts and six palettes. No page of its own; read-only.
 
 [中文](README.md)
 
 ## The two cards
 
-- **Overview strip** (on by default): today, planned, overdue and done, in Ledger, Headline or One line, picked in the settings page (Ledger by default).
+- **Overview strip** (on by default): overdue, to do today, done today and today's total, in Ledger, Headline or One line, picked in the settings page (Ledger by default).
 - **Completion heatmap** (on by default): every day's finished tasks as a year calendar, rolling year or calendar year, in Pine, Amber, Lake, Iris, Rose or Graphite.
-- The cards stack 10 px apart and are switched on and off separately under “Cards” in the settings page; with both off the plugin shows nothing at the top of Next. With both on, the panel is about 212 px tall on a phone (361 px wide) and 265 px on a wide panel (702 px wide).
+- The cards stack with a 10 px gap between them, never touching, and are switched on and off separately under “Cards” in the settings page; with both off the plugin shows nothing at the top of Next. With both on, the panel is about 212 px tall on a phone (361 px wide) and 265 px on a wide panel (702 px wide).
 
 ## Three overview styles
 
-All three order the columns as **Overdue → Today → Planned → Done**, the same order as the list's groups below, and share one **honest composition bar** along the bottom: done (green), overdue (red), today (warm) and the rest of planned (grey). Each segment's width is its count ÷ all tasks, so the four add up to 100%, and the completion rate sits at its right (phones show `60%`, wide panels “60% complete”, nothing to finish shows “—” rather than 0%).
+All three order the columns as **Overdue → To do → Done → Plan**, all about today, and share one **today-only bar** along the bottom: done today (green) and still due today (warm), each segment's width its share of today's total, so the two add up to 100%; overdue stays in its own column and out of the bar. Today's completion rate sits at its right (phones show `60%`, wide panels “today rate 60%”; a day with nothing planned shows “—” rather than 0%).
 
 - **Ledger (default, A)**: four equal columns divided by the list's own `0.5px` `--nt-outline-variant` hairline; each column stacks a dot and label, a big numeral (24–28 px, 31 px on wide panels). About 95 px tall on a phone, 103 px wide.
-- **Headline (B)**: the most urgent number leads — overdue if there is any, else today, planned or done, today when all are zero — and the other three sit beside it (three columns with captions on wide panels). The headline numeral is 30–36 px (36 px wide), the others 19 / 24 px. About 97 px tall on a phone, 122 px wide.
-- **One line (C)**: label and number share a baseline (18–21 px, 24 px wide); the shortest of the three at about 65 px on a phone and 74 px wide. On a narrow panel, once any figure reaches three digits the label steps above its number (about 82 px tall) so nothing gets pushed out of its column.
+- **Headline (B)**: the most urgent number leads — overdue if there is any, else today's to-do or what was done today, today's to-do when all are zero — and the other three sit beside it. The side list is always **three stacked rows**; a wide panel only enlarges the type, shows the captions and aligns the list to the right edge, so the four numbers are never stretched into one row. The headline numeral is 30–36 px (36 px wide), the others 19 / 24 px. About 97 px tall on a phone, 134 px wide.
+- **One line (C)**: label and number share a baseline (18–21 px, 24 px wide); the shortest of the three at about 65 px on a phone and 73 px wide. On a narrow panel, once any figure reaches three digits the label steps above its number (about 82 px tall) so nothing gets pushed out of its column; at about 320 px wide the labels and gaps tighten so two-digit numbers still sit beside their labels.
 
 Shared details:
 
 - **Card and edges**: surface `--nt-group`, corner `--nt-radius`, edge `--nt-card-edge` and margin `--nt-card-margin` all come from the host, the same tokens as the list cards below — inset or flush, no edge, hairline or shadow all follow the theme and appearance settings.
-- **Narrow / wide**: decided by the strip's own width of 700 px, not the window's. Narrow keeps dots, labels, numerals, the bar and the rate; wide adds a caption to each column (Done reads “30 total”) and roomier padding.
+- **Narrow / wide**: decided by the strip's own width of 700 px, not the window's. Narrow keeps dots, labels, numerals, the bar and the rate; wide adds a caption to each column (Overdue “past due”, To do “due today”, Done “incl. catch-ups”, Plan “to do + done”) and roomier padding.
 - **Large numbers**: from 1,000 up, narrow panels drop the unit and step the numerals down; from 10,000 up the strip shows a short form (1.3万 / 12.8K) while the exact count stays in the spoken label and tooltip. Labels, captions and units are in `em` so they follow the text size; the big numerals size against the strip's own width (`cqw`).
-- **Colour**: today `--nt-warn`, overdue `--nt-error`, done `--nt-success`, planned outline grey; a zero column steps back to secondary colour, overdue numerals stay red. Everything comes from `--nt-*` theme variables, following theme, light/dark, accent and language (Chinese / English).
+- **Colour**: to do today `--nt-warn`, overdue `--nt-error`, done today `--nt-success`, today's total outline grey; a zero column steps back to secondary colour, overdue numerals stay red, and a rate of 0% or “—” is muted. Everything comes from `--nt-*` theme variables, following theme, light/dark, accent and language (Chinese / English; the English labels are the short words Overdue / To do / Done / Plan).
 - **No polling**: it redraws on `data` and `context`, works out “today” again after midnight, and catches up — and re-reads the settings — when the panel becomes visible or the window gains focus. Only the latest fetch counts, and nothing is redrawn when the numbers and style have not changed.
 
 ## Completion heatmap
@@ -50,14 +50,14 @@ Shared details:
 
 ## What it counts
 
-- **Today**: open tasks whose due date is today.
-- **Planned**: every task not finished yet (ready, waiting or paused).
 - **Overdue**: open tasks whose due date is before today; paused repeating tasks are not overdue.
-- **Done**: completed tasks, without the ones given up.
+- **To do today**: open tasks whose due date is today; paused repeating tasks do not count.
+- **Done today**: tasks finished today, **including catching up on an overdue task or finishing one early**; given-up tasks do not count, and today's recorded completions of repeating tasks (`completions[].done`, without `deleted` ones) count too.
+- **Plan (today's total)** = to do today + done today.
 
-Completion is done ÷ (done + planned), rounded to a whole percent; it never shows 100% while any task is still open.
+Today's rate is done today ÷ today's total, rounded to a whole percent; it never shows 100% while anything is still due today, and a day with nothing planned (total 0) shows “—”.
 
-**Each heatmap day** counts tasks done and not given up on that local day (`done_at`) plus every recorded completion of a repeating task (`completions[].done`, without `deleted` ones).
+**Each heatmap day** uses the same count as “done today”: tasks done and not given up on that local day (`done_at`) plus every recorded completion of a repeating task (`completions[].done`, without `deleted` ones).
 
 Both count only the user's own tasks: their private folders, and shared folders they can edit where a task is unassigned or assigned to them. Hidden plugin folders and view-only shared folders are left out. The plugin asks only for `read` and writes nothing to tasks.
 
@@ -67,6 +67,7 @@ Declares `api: "1.0"` and uses no capability added after 1.0: only `read`, `nt.d
 
 ## Versions
 
+- **1.4.0**: the overview strip now focuses on today: overdue / to do / done / plan (short English labels Overdue / To do / Done / Plan), with done today counting catch-ups and early finishes and sharing the heatmap's count for today; the bar shows only done today and still due today, with today's rate beside it. Fixes Headline stretching into one row on wide panels (the side list stays three stacked rows, right-aligned with captions when wide); adds a 10 px gap between the two cards; tightens One line's labels and gaps on 320 px panels.
 - **1.3.0**: adds the completion heatmap as the second card at the top of Next: rolling year and calendar year layouts, six palettes with light and dark sets, fixed five-step intensity, year switching and cell tooltips. The settings page gains a “Cards” group with separate switches for the overview strip and the heatmap, plus layout and colour settings, and the preview reflects whichever cards are on.
 - **1.2.1**: fixes the panel and settings page sometimes being replaced wholesale by NextTodo's “plugin failed” notice: switching between narrow and wide, or redrawing the settings preview, resized the observed element inside a `ResizeObserver` callback, which makes the browser report `ResizeObserver loop completed with undelivered notifications` and the host treat the plugin as failed; drawing now waits for the next frame and the width is measured once at start. `nt.data()` also gets a timeout with retry and an empty-state fallback, and missing fields in the host's data no longer fail the whole page.
 - **1.2.0**: three styles (Ledger / Headline / One line) with a settings page to pick one; one honest composition bar out of all tasks with the completion rate always in view; order matched to the list; labels, captions and units in `em`; narrow/wide decided by the strip's own width; One line stacks its labels from three digits on; empty rate shown as “—”.
@@ -75,9 +76,9 @@ Declares `api: "1.0"` and uses no capability added after 1.0: only `read`, `nt.d
 
 ## Install
 
-- **From GitHub**: in NextTodo open Settings → Plugins → Add plugin and paste `https://github.com/Oahgnoh/nexttodo-allenoverview` (plugin ID: `oahgnoh/nexttodo-allenoverview`). Every version is a Release (currently `v1.3.0`) with a `plugin.zip` asset, so updates are checked automatically.
-- **From a file**: pick `release/next-overview-1.3.0.zip` (versioned file name, same contents as `dist/plugin.zip` from `npm run build`).
-- **Releasing**: bump the version in both `plugin.json` and `package.json`, commit, then push an annotated tag with the same name, e.g. `git tag -a v1.3.0 -m "What's new"`; the Release workflow checks the tag against `plugin.json`, builds, checks and uploads `plugin.zip`, using the tag message as the release notes.
+- **From GitHub**: in NextTodo open Settings → Plugins → Add plugin and paste `https://github.com/Oahgnoh/nexttodo-allenoverview` (plugin ID: `oahgnoh/nexttodo-allenoverview`). Every version is a Release (currently `v1.4.0`) with a `plugin.zip` asset, so updates are checked automatically.
+- **From a file**: pick `release/next-overview-1.4.0.zip` (versioned file name, same contents as `dist/plugin.zip` from `npm run build`).
+- **Releasing**: bump the version in both `plugin.json` and `package.json`, commit, then push an annotated tag with the same name, e.g. `git tag -a v1.4.0 -m "What's new"`; the Release workflow checks the tag against `plugin.json`, builds, checks and uploads `plugin.zip`, using the tag message as the release notes.
 
 Author: Oahgnoh.
 
@@ -90,4 +91,4 @@ npm run build          # type-check and pack dist/plugin.zip
 npm run check -- --strict
 ```
 
-The source is small: `src/summary.ts` counts the overview and defines whose tasks count, `src/heat.ts` does the heatmap maths (daily counts, both grids, year list, six palettes), `src/strings.ts` and `src/heat-text.ts` hold the Chinese and English copy, `src/settings-text.ts` the settings page's, `src/prefs.ts` reads and saves every choice, `src/variants/` has the three overview renderers and their shared parts, `src/heatmap.ts` draws the heatmap and its tooltip, `src/styles/` holds `base.css` / `overview.css` / `heatmap.css`, `src/panel.ts` mounts and refreshes the panel and `src/settings.ts` draws the settings page.
+The source is small: `src/summary.ts` counts the overview, the daily completions (shared with the heatmap) and defines whose tasks count, `src/heat.ts` does the heatmap maths (both grids, year list, six palettes), `src/strings.ts` and `src/heat-text.ts` hold the Chinese and English copy, `src/settings-text.ts` the settings page's, `src/prefs.ts` reads and saves every choice, `src/variants/` has the three overview renderers and their shared parts, `src/heatmap.ts` draws the heatmap and its tooltip, `src/styles/` holds `base.css` / `overview.css` / `heatmap.css`, `src/panel.ts` mounts and refreshes the panel and `src/settings.ts` draws the settings page.

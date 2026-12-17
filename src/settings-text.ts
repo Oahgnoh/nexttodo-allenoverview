@@ -34,7 +34,7 @@ export function settingsText(lang: Lang): SettingsText {
     return {
       cardsSection: "Cards",
       cards: {
-        overview: { name: "Overview strip", sub: "Today, planned, overdue and done" },
+        overview: { name: "Overview strip", sub: "Overdue, to do, done and today's total" },
         heat: { name: "Completion heatmap", sub: "What you finished, day by day" },
       },
       cardsHint: "Cards switched off do not show at the top of Next; with both off the plugin shows nothing there.",
@@ -43,8 +43,8 @@ export function settingsText(lang: Lang): SettingsText {
       styleSub: "top of Next",
       styleNames: { ledger: "Ledger", headline: "Headline", line: "One line" },
       styleHints: {
-        ledger: "Four equal columns, big numerals and one bar under them that adds up to 100%. The calmest, closest to the original.",
-        headline: "The most urgent number leads — overdue first, then today — with the other three beside it.",
+        ledger: "Four equal columns, big numerals and one bar under them showing today's done and to do, with today's rate beside it. The calmest, closest to the original.",
+        headline: "The most urgent number leads — overdue first, then today's to-do — with the other three beside it.",
         line: "Labels and numbers share one line, about 19 px shorter than Ledger. Quietest; from three digits on, the label steps above its number.",
       },
       heatSection: "Completion heatmap",
@@ -73,7 +73,7 @@ export function settingsText(lang: Lang): SettingsText {
   return {
     cardsSection: "卡片",
     cards: {
-      overview: { name: "概览数字条", sub: "今日、计划、已逾期、已完成" },
+      overview: { name: "概览数字条", sub: "已逾期、今日待办、今日完成、今日合计" },
       heat: { name: "完成热力图", sub: "每天的完成记录" },
     },
     cardsHint: "关掉的卡片不会出现在“接下来”顶部；两张都关掉时，插件不在那里显示任何内容。",
@@ -82,8 +82,8 @@ export function settingsText(lang: Lang): SettingsText {
     styleSub: "接下来顶部",
     styleNames: { ledger: "报刊条", headline: "头条", line: "一行" },
     styleHints: {
-      ledger: "四栏等分、大数字，底部一条构成条加起来正好 100%。最稳，也最接近原来的样子。",
-      headline: "把最紧急的数放大做头条——先看已逾期，其次今日——其余三项收在右侧。",
+      ledger: "四栏等分、大数字，底部一条今日构成条（完成 + 待办）和今日完成率。最稳，也最接近原来的样子。",
+      headline: "把最紧急的数放大做头条——先看已逾期，其次今日待办——其余三项收在右侧。",
       line: "标签和数字压在同一行，比报刊条矮约 19 px，最安静；数字到三位数时会自动叠成两行。",
     },
     heatSection: "完成热力图",

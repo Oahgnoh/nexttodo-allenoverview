@@ -7,7 +7,9 @@
      B  .nv-headline  the most urgent number as a headline, the other three beside it
      C  .nv-line      label and number on one baseline, the shortest of the three
 
-   Every style reads its order from the list below: overdue, today, planned, done. */
+   Every style reads its order from the list below: overdue, today's to-do, done today, today's
+   total. The bar underneath is only about today: done (green) and still due (amber), with today's
+   completion rate beside it. */
 
 /* ---------- Shared ---------- */
 
@@ -111,8 +113,9 @@
   display: block;
 }
 
-/* One honest composition bar under the columns: done, overdue, today and the rest of planned, each
-   a share of every task, so the segments add up to 100% and a full bar means a finished list. */
+/* One bar for today: done today (green) and still due today (amber), each a share of today's
+   total, so a full bar means today is finished. Overdue keeps its own column and stays out of the
+   bar. */
 .nv .nv-progress {
   display: flex;
   align-items: center;
@@ -143,16 +146,8 @@
   background: var(--nt-success);
 }
 
-.nv .nv-seg-overdue {
-  background: var(--nt-error);
-}
-
 .nv .nv-seg-today {
   background: var(--nt-warn);
-}
-
-.nv .nv-seg-other {
-  background: color-mix(in srgb, var(--nt-outline) 60%, var(--nt-group));
 }
 
 .nv .nv-pct {
@@ -346,10 +341,6 @@
   flex: none;
 }
 
-.nv-headline .headline-statcap {
-  margin-top: 2px;
-}
-
 .nv-headline.is-tight:not(.is-wide) .headline-num {
   font-size: clamp(24px, 7.8vw, 28px);
   font-size: clamp(24px, 7.2cqw, 28px);
@@ -378,23 +369,23 @@
   line-height: 40px;
 }
 
+/* The side list stays three stacked rows at every width: a wide panel gives the headline more air
+   and shows each caption beside its label, but never stretches the four numbers into one row. The
+   list is held to a comfortable measure and sits against the card's right edge. */
 .nv-headline.is-wide .headline-side {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px 18px;
-  align-content: start;
+  flex: 0 0 320px;
+  margin-left: auto;
+  align-content: center;
+  row-gap: 3px;
 }
 
-.nv-headline.is-wide .headline-stat {
-  display: block;
+.nv-headline.is-wide .headline-stathead {
+  gap: 6px;
 }
 
 .nv-headline.is-wide .headline-snum {
   font-size: 24px;
   line-height: 28px;
-}
-
-.nv-headline.is-wide .headline-statfigure {
-  margin-top: 2px;
 }
 
 .nv-headline.is-wide .nv-progress {
@@ -467,6 +458,37 @@
 
 /* Three digits and up (100+) cannot share a line with their label on a narrow panel: the label
    steps above the number, the rules run the full height, and the strip is about 82 px tall. */
+/* Very narrow panels (around 320 px): four columns with four-character labels leave no room for
+   the roomy gaps. Tighten the line style a little so two-digit numbers still sit beside their
+   labels instead of being pushed out of the card. */
+@container (max-width: 340px) {
+  .nv-line .line-cell {
+    gap: 2px;
+    padding: 0 2px;
+  }
+
+  .nv-line .line-cell:first-child {
+    padding-left: 10px;
+  }
+
+  .nv-line .line-cell:last-child {
+    padding-right: 10px;
+  }
+
+  .nv-line .line-id {
+    gap: 2px;
+  }
+
+  .nv-line .nv-dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  .nv-line .nv-label {
+    font-size: 0.625em;
+  }
+}
+
 .nv-line.is-dense:not(.is-wide) .line-row {
   padding-top: 11px;
 }

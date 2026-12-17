@@ -5,17 +5,17 @@
 import { h } from "../dom";
 import type { Copy } from "../strings";
 import type { Summary } from "../summary";
-import { barRow, ORDER, root, silent } from "./parts";
+import { barRow, ORDER, root, silent, TONE, valueOf } from "./parts";
 
 export function renderLine(s: Summary, c: Copy, wide: boolean): HTMLElement {
   const el = root(s, c, "line", wide);
   // Three digits and up need the room of a column of their own on a narrow panel.
-  if (Math.max(s.today, s.planned, s.overdue, s.done) >= 100) el.classList.add("is-dense");
+  if (Math.max(s.overdue, s.today, s.doneToday, s.plan) >= 100) el.classList.add("is-dense");
   const row = h("div", "line-row");
   for (const key of ORDER) {
-    const value = s[key];
+    const value = valueOf(s, key);
     const spoken = c.spoken(key, value);
-    const cell = h("div", `line-cell tone-${key}${value === 0 ? " is-zero" : ""}`);
+    const cell = h("div", `line-cell tone-${TONE[key]}${value === 0 ? " is-zero" : ""}`);
     cell.setAttribute("role", "group");
     cell.setAttribute("aria-label", spoken);
     cell.title = spoken;
