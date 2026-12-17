@@ -29,27 +29,27 @@ export const DEFAULT_PALETTE: PaletteId = "pine";
  * stylesheet uses nothing but the theme's variables, and the card can switch sets with the theme. */
 export const PALETTE_COLORS: Record<PaletteId, { light: [string, string, string, string]; dark: [string, string, string, string] }> = {
   pine: {
-    light: ["#cfe9db", "#9bd6ba", "#5ab68e", "#1f7a58"],
-    dark: ["#27503f", "#35725a", "#4d9f7b", "#78d1a5"],
+    light: ["#acd9c0", "#5ebd90", "#469f78", "#1f7a58"],
+    dark: ["#295342", "#35725a", "#4d9f7b", "#78d1a5"],
   },
   amber: {
-    light: ["#ffdcc2", "#ffb37f", "#f98a4a", "#d95b1f"],
-    dark: ["#59331a", "#8a4e22", "#c97430", "#f79c58"],
+    light: ["#ffc396", "#ff8e40", "#f45f08", "#c64f16"],
+    dark: ["#6f4020", "#995726", "#c97430", "#f79c58"],
   },
   lake: {
-    light: ["#cfe3f6", "#9dc8ee", "#5ba1dc", "#2a72b8"],
-    dark: ["#1c3c58", "#285c85", "#3a88c0", "#70b7ec"],
+    light: ["#b3d3f1", "#73b1e7", "#4594d7", "#2a72b8"],
+    dark: ["#254f73", "#2f6b9b", "#408dc5", "#70b7ec"],
   },
   iris: {
-    light: ["#ddd5f7", "#bdaaef", "#927ade", "#6247bd"],
-    dark: ["#33295a", "#514182", "#7a64bc", "#ad97ea"],
+    light: ["#d3c8f5", "#b5a0ed", "#927ade", "#6247bd"],
+    dark: ["#4f408b", "#6e5aad", "#8e7cc6", "#ad97ea"],
   },
   rose: {
-    light: ["#fbd8e4", "#f4a9c3", "#e3729b", "#c03c6d"],
-    dark: ["#55263a", "#803854", "#b95680", "#ea8eb0"],
+    light: ["#f8c0d3", "#f08db0", "#e16592", "#c03c6d"],
+    dark: ["#773552", "#a4486c", "#c26c91", "#ea8eb0"],
   },
   graphite: {
-    light: ["#ccd3cf", "#a8b2ad", "#78847e", "#3d4a44"],
+    light: ["#c9d0cc", "#a3aea8", "#78847e", "#3d4a44"],
     dark: ["#46534d", "#62706a", "#8f9d96", "#c2cfc8"],
   },
 };

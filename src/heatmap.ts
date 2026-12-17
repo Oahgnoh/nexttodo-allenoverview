@@ -105,10 +105,14 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
 
   plot.append(months, days, weeks);
 
-  /* Footer: stats on the left, the 5-step legend on the right. */
+  /* Footer: stats on the left, the 5-step legend on the right. With nothing finished yet the
+     stats give way to one line that says the grid will fill in, and the legend steps aside (it
+     would only explain steps that have nothing to show). In the calendar-year layout the year
+     control stays: a past year may still hold completions worth switching to. */
   const foot = h("div", "hm-foot");
   const stats = h("div", "hm-stats");
   const sep = () => h("span", "hm-sep", "·");
+  const empty = grid.total === 0;
 
   if (o.mode === "year") {
     if (o.years.length > 1 && o.onPickYear) {
@@ -131,23 +135,33 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
     } else {
       stats.append(h("span", "hm-year-static", String(o.year)));
     }
-    stats.append(sep(), h("span", undefined, t.days(grid.activeDays)), sep(), h("span", undefined, t.done(grid.total)));
+    if (empty && o.years.length <= 1) {
+      stats.append(sep(), h("span", undefined, t.emptyHint));
+    } else {
+      stats.append(sep(), h("span", undefined, t.days(grid.activeDays)), sep(), h("span", undefined, t.done(grid.total)));
+    }
+  } else if (empty) {
+    stats.append(h("span", undefined, t.emptyHint));
   } else {
     stats.append(h("span", undefined, t.last12), sep(), h("span", undefined, t.done(grid.total)));
     if (grid.streak >= 2) stats.append(sep(), h("span", undefined, t.streak(grid.streak)));
   }
 
-  const legend = h("div", "hm-legend");
-  legend.setAttribute("aria-hidden", "true");
-  legend.append(h("span", undefined, t.less));
-  for (let i = 0; i <= 4; i++) {
-    const sq = h("i");
-    sq.dataset.level = String(i);
-    legend.append(sq);
+  if (empty) {
+    foot.append(stats);
+  } else {
+    const legend = h("div", "hm-legend");
+    legend.setAttribute("aria-hidden", "true");
+    legend.append(h("span", undefined, t.less));
+    for (let i = 0; i <= 4; i++) {
+      const sq = h("i");
+      sq.dataset.level = String(i);
+      legend.append(sq);
+    }
+    legend.append(h("span", undefined, t.more));
+    foot.append(stats, legend);
   }
-  legend.append(h("span", undefined, t.more));
 
-  foot.append(stats, legend);
   card.append(plot, foot);
   host.append(card);
   return host;

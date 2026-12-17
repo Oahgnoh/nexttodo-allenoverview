@@ -20,6 +20,8 @@ export interface HeatText {
   upcoming: string;
   yearPick: string;
   yearName: (year: number) => string;
+  /** Shown in the footer instead of the stats while no day has a completion yet. */
+  emptyHint: string;
   summary: (range: string, total: number, activeDays: number, streak: number) => string;
 }
 
@@ -44,6 +46,7 @@ export function heatText(lang: Lang): HeatText {
       upcoming: "还未到来",
       yearPick: "选择年份",
       yearName: (year) => `${year} 年`,
+      emptyHint: "完成第一项后，这里会亮起来",
       summary: (range, total, activeDays, streak) =>
         `完成热力图，${range}，共完成 ${fmt(total)} 项，${fmt(activeDays)} 天有完成${streak >= 2 ? `，连续 ${fmt(streak)} 天` : ""}`,
     };
@@ -65,6 +68,7 @@ export function heatText(lang: Lang): HeatText {
     upcoming: "upcoming",
     yearPick: "Choose a year",
     yearName: (year) => String(year),
+    emptyHint: "Finish your first task and this fills in",
       summary: (range, total, activeDays, streak) =>
         `Completion heatmap, ${range}: ${fmt(total)} done on ${fmt(activeDays)} ${activeDays === 1 ? "day" : "days"}${streak >= 2 ? `, ${fmt(streak)}-day streak` : ""}`,
   };

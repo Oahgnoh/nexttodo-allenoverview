@@ -56,13 +56,6 @@ h2 {
   text-align: center;
 }
 
-.note {
-  margin: 10px var(--nt-space) 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--nt-text-variant);
-}
-
 /* Colour swatches in the heatmap row: the four steps of each palette as one strip. The palette
    variables come from the heatmap stylesheet and switch with the theme's `data-scheme`. */
 .swatches {
@@ -73,12 +66,12 @@ h2 {
 }
 
 .swatch {
-  width: 24px;
-  height: 18px;
+  width: 32px;
+  height: 28px;
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: 7px;
   background: linear-gradient(90deg, var(--p1) 0 25%, var(--p2) 25% 50%, var(--p3) 50% 75%, var(--p4) 75% 100%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nt-text) 12%, transparent);
   cursor: pointer;
@@ -94,4 +87,17 @@ h2 {
 .swatch:focus-visible {
   outline: 2px solid var(--nt-primary);
   outline-offset: 3px;
+}
+
+/* On the narrowest phones (about 320 px) the six 32 px swatches would squeeze the row label into
+   a vertical stack: step down to 28×24 with a tighter gap, still above the 24 px target. */
+@media (max-width: 340px) {
+  .swatches {
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 28px;
+    height: 24px;
+  }
 }

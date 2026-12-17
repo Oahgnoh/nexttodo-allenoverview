@@ -53,7 +53,8 @@ const modeHint = document.querySelector<HTMLElement>("#mode-hint")!;
 const paletteHint = document.querySelector<HTMLElement>("#palette-hint")!;
 const previewHeading = document.querySelector<HTMLElement>("#preview-heading")!;
 const preview = document.querySelector<HTMLElement>("#preview")!;
-const note = document.querySelector<HTMLElement>("#note")!;
+const overviewSection = document.querySelector<HTMLElement>("#overview-section")!;
+const heatSection = document.querySelector<HTMLElement>("#heat-section")!;
 
 let prefs: Prefs = { ...DEFAULT_PREFS };
 let summary: Summary = EMPTY;
@@ -172,6 +173,12 @@ function syncSwatches() {
   }
 }
 
+/** A card that is switched off takes its settings with it: only what is on the page matters. */
+function syncSections() {
+  overviewSection.hidden = !prefs.showOverview;
+  heatSection.hidden = !prefs.showHeatmap;
+}
+
 function syncControls() {
   if (styleSeg && styleSeg.value !== prefs.style) styleSeg.value = prefs.style;
   if (modeSeg && modeSeg.value !== prefs.mode) modeSeg.value = prefs.mode;
@@ -179,6 +186,7 @@ function syncControls() {
   if (heatSwitch) heatSwitch.checked = prefs.showHeatmap;
   syncSwatches();
   drawHints();
+  syncSections();
 }
 
 /** Keeps the choice; a write that fails (offline, too many writes) leaves the page as it is.
@@ -245,18 +253,19 @@ function drawControls() {
   overviewHeading.textContent = t.overviewSection;
   heatHeading.textContent = t.heatSection;
   previewHeading.textContent = t.preview;
-  note.textContent = t.previewNote;
 
-  // The two cards, each with its own switch.
+  // The two cards, each with its own switch. Switching one off also folds its settings away.
   const overview = switchRow(t.cards.overview.name, t.cards.overview.sub, prefs.showOverview, (on) => {
     if (on === prefs.showOverview) return;
     prefs = { ...prefs, showOverview: on };
+    syncSections();
     drawPreview();
     save("showOverview", on);
   });
   const heat = switchRow(t.cards.heat.name, t.cards.heat.sub, prefs.showHeatmap, (on) => {
     if (on === prefs.showHeatmap) return;
     prefs = { ...prefs, showHeatmap: on };
+    syncSections();
     drawPreview();
     save("showHeatmap", on);
   });
@@ -274,7 +283,7 @@ function drawControls() {
     save("style", next);
   });
   styleSeg = styleControl;
-  styleRow.replaceChildren(document.createTextNode(t.styleRow), subSpan(t.styleSub), styleControl);
+  styleRow.replaceChildren(document.createTextNode(t.styleRow), styleControl);
 
   // Heatmap layout.
   const modeControl = segmented(t.modeRow, MODES, t.modeNames, prefs.mode, (value) => {
@@ -320,6 +329,7 @@ function drawControls() {
   paletteRow.replaceChildren(paletteLabel, paletteSubEl, sw);
 
   drawHints();
+  syncSections();
 }
 
 /** The choices kept for this user, and the numbers for the preview; only the latest answer counts. */

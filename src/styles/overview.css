@@ -36,6 +36,12 @@
   --tone: var(--nt-outline);
 }
 
+/* Today's total is what the bar adds up: done (green) and still due (amber). While there is a
+   plan its dot wears both halves in the bar's order, so the neutral grey only means zero. */
+.nv .tone-planned:not(.is-zero) .nv-dot {
+  background: linear-gradient(90deg, var(--nt-success) 0 50%, var(--nt-warn) 50% 100%);
+}
+
 .nv .tone-done {
   --tone: var(--nt-success);
 }
@@ -228,8 +234,7 @@
 }
 
 .nv-ledger .ledger-head .nv-cap {
-  margin-left: auto;
-  padding-left: 6px;
+  padding-left: 2px;
 }
 
 .nv-ledger .nv-progress {
@@ -445,11 +450,6 @@
   font-size: clamp(18px, 5.8vw, 21px);
   font-size: clamp(18px, 5.6cqw, 21px);
   line-height: 26px;
-}
-
-.nv-line .line-cap {
-  margin-left: auto;
-  padding-left: 4px;
 }
 
 .nv-line .nv-progress {
