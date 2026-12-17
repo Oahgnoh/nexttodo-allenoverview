@@ -1,0 +1,22 @@
+/* Shared base for the overview panel. Only NextTodo's public theme variables are used for colour,
+   type, corners and spacing, so the panel follows the theme, light/dark, accent and text size. */
+
+.nv,
+.nv *,
+.nv *::before,
+.nv *::after {
+  box-sizing: border-box;
+}
+
+.nv {
+  min-width: 0;
+  color: var(--nt-text);
+  font-family: var(--nt-font);
+  line-height: var(--nt-line-height, 1.4);
+  cursor: default;
+}
+
+.nv .strip-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}

@@ -1,0 +1,203 @@
+/* Ledger strip: one card in NextTodo's own idiom, four equal columns split by hairlines. Labels and
+   dots on top, big title-style numerals, then a thin bar for each number against the largest.
+
+   The card is drawn from the same tokens as NextTodo's own cards (surface, corner, edge, horizontal
+   margin), so it lines up with the list under it in every theme: inset or edge to edge as the app's
+   cards are, with no edge, a hairline or a shadow as the app's edge setting says. Hosts before API
+   1.2 have no shape tokens; --nt-group and --nt-radius exist there, the edge falls back to none and
+   the margin to 0, which is how their cards look. */
+.nv-strip {
+  margin-inline: var(--nt-card-margin, 0px);
+  container-type: inline-size;
+}
+
+.nv-strip .strip-card {
+  overflow: hidden;
+  background: var(--nt-group);
+  border-radius: var(--nt-radius, 14px);
+  box-shadow: var(--nt-card-edge, none);
+  -webkit-backdrop-filter: var(--nt-card-backdrop, none);
+  backdrop-filter: var(--nt-card-backdrop, none);
+}
+
+.nv-strip .strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.nv-strip .strip-cell {
+  --tone: var(--nt-outline);
+  --pad-top: 11px;
+  --pad-bottom: 10px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--pad-top) 8px var(--pad-bottom);
+}
+
+.nv-strip .strip-cell:first-child {
+  padding-left: 16px;
+}
+
+.nv-strip .strip-cell:last-child {
+  padding-right: 16px;
+}
+
+/* Column rules: the same hairline as the list's row separators (half a pixel of the outline variant),
+   running exactly the height of the column's content so they never poke out past it. */
+.nv-strip .strip-cell + .strip-cell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--pad-top);
+  bottom: var(--pad-bottom);
+  width: 0.5px;
+  background: var(--nt-outline-variant);
+}
+
+.nv-strip.is-wide .strip-cell {
+  --pad-top: 13px;
+  --pad-bottom: 12px;
+  gap: 5px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.nv-strip.is-wide .strip-cell:first-child {
+  padding-left: 20px;
+}
+
+.nv-strip.is-wide .strip-cell:last-child {
+  padding-right: 20px;
+}
+
+/* Each dimension keeps one colour: warm for today, red for overdue, accent-green for done.
+   A zero drops the accent and steps back so the eye goes to what is left to do. */
+.nv-strip .strip-cell.tone-today {
+  --tone: var(--nt-warn);
+}
+
+.nv-strip .strip-cell.tone-overdue {
+  --tone: var(--nt-error);
+}
+
+.nv-strip .strip-cell.tone-done {
+  --tone: var(--nt-success);
+}
+
+.nv-strip .strip-cell.is-zero {
+  --tone: var(--nt-outline);
+}
+
+.nv-strip .strip-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.nv-strip .strip-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.nv-strip .strip-label {
+  flex: none;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--nt-text-variant);
+}
+
+.nv-strip.is-wide .strip-label {
+  font-size: 13px;
+}
+
+/* Captions only when there is room; on a phone the big number and the bar carry the meaning. */
+.nv-strip .strip-cap {
+  display: none;
+  min-width: 0;
+  margin-left: auto;
+  padding-left: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--nt-text-variant);
+}
+
+.nv-strip.is-wide .strip-cap {
+  display: block;
+}
+
+.nv-strip .strip-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nv-strip .strip-num {
+  font-family: var(--nt-title-font, var(--nt-font));
+  font-weight: var(--nt-title-weight, 700);
+  /* Measured against the strip's own width (not the window's), so the panel and its preview agree.
+     The vw line stays for engines without container query units. */
+  font-size: clamp(24px, 7vw, 28px);
+  font-size: clamp(24px, 7.6cqw, 28px);
+  /* A fixed line box: the strip keeps its height when numerals step down for four-digit figures. */
+  line-height: 32px;
+  letter-spacing: var(--nt-title-tracking, normal);
+  white-space: nowrap;
+  color: var(--nt-text);
+}
+
+.nv-strip.is-wide .strip-num {
+  font-size: 31px;
+  line-height: 36px;
+}
+
+/* Four-digit figures (1,000–9,999, or a compact 万 / K value) stay inside their column on a narrow
+   panel: the unit steps aside and the numerals come down a size. Wide panels have room to spare. */
+.nv-strip.is-tight:not(.is-wide) .strip-num {
+  font-size: clamp(18px, 5.6vw, 25px);
+  font-size: clamp(18px, 6cqw, 25px);
+}
+
+.nv-strip.is-tight:not(.is-wide) .strip-unit {
+  display: none;
+}
+
+.nv-strip .strip-unit {
+  font-size: 11px;
+  color: var(--nt-text-variant);
+}
+
+.nv-strip .strip-cell.is-zero .strip-num {
+  color: var(--nt-text-variant);
+}
+
+.nv-strip .strip-cell.tone-overdue:not(.is-zero) .strip-num {
+  color: var(--nt-error);
+}
+
+.nv-strip .strip-bar {
+  height: 2px;
+  margin-top: 5px;
+  border-radius: 1px;
+  background: var(--nt-surface-high);
+  overflow: hidden;
+}
+
+.nv-strip .strip-fill {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--tone);
+}
