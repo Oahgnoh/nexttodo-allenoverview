@@ -56,8 +56,8 @@ h2 {
   text-align: center;
 }
 
-/* Colour swatches in the heatmap row: the four steps of each palette as one strip. The palette
-   variables come from the heatmap stylesheet and switch with the theme's `data-scheme`. */
+/* Colour swatches in the heatmap row: the four steps of each palette as one strip. The four
+   steps are written onto each swatch as inline `--p1`…`--p4` by the script, light or dark. */
 .swatches {
   display: inline-flex;
   align-items: center;

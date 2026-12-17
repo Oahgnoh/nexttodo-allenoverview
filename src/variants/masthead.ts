@@ -3,47 +3,15 @@
 // the rate sits at the left, the four numbers in one row on the right, and the line runs underneath.
 
 import { h } from "../dom";
-import type { Copy, Key } from "../strings";
+import type { Copy } from "../strings";
 import type { Summary } from "../summary";
-import { figure, ORDER, root, silent, valueOf } from "./parts";
+import { barSegments, ORDER, root, silent, statCell } from "./parts";
 
 function rule(s: Summary): HTMLElement {
   const bar = h("div", "mast-bar");
   bar.setAttribute("aria-hidden", "true");
-  if (s.hasPlan) {
-    const segs: Array<[string, number]> = [
-      ["done", s.doneToday],
-      ["today", s.today],
-    ];
-    for (const [name, value] of segs) {
-      if (value <= 0) continue;
-      const seg = h("i", `nv-seg nv-seg-${name}`);
-      seg.style.flexGrow = String(value);
-      bar.append(seg);
-    }
-  }
+  bar.append(...barSegments(s));
   return bar;
-}
-
-function stat(key: Key, s: Summary, c: Copy): HTMLElement {
-  const value = valueOf(s, key);
-  const spoken = c.spoken(key, value);
-  const el = h("div", `mast-stat t-${key}${value === 0 ? " is-zero" : ""}`);
-  el.setAttribute("role", "group");
-  el.setAttribute("aria-label", spoken);
-  el.title = spoken;
-
-  const head = h(
-    "div",
-    "mast-head",
-    h("span", "mast-name", c.labels[key]),
-    h("span", "mast-cap", c.caption(s, key)),
-  );
-  const fig = figure(value, c, "mast-num", true);
-  fig.classList.add("mast-fig");
-  silent(head, fig);
-  el.append(head, fig);
-  return el;
 }
 
 export function renderMasthead(s: Summary, c: Copy, wide: boolean, dark: boolean): HTMLElement {
@@ -68,7 +36,7 @@ export function renderMasthead(s: Summary, c: Copy, wide: boolean, dark: boolean
   top.title = spokenRate;
 
   const stats = h("div", "mast-stats");
-  for (const key of ORDER) stats.append(stat(key, s, c));
+  for (const key of ORDER) stats.append(statCell("masthead", key, s, c));
 
   el.append(h("div", "nv-card", top, rule(s), stats));
   return el;

@@ -5,16 +5,11 @@ import "./styles/base.css";
 import "./styles/overview.css";
 import "./styles/heatmap.css";
 import "./settings.css";
+import { renderCards, viewKey } from "./cards";
+import { dayOf } from "./dates";
 import { h } from "./dom";
-import {
-  applyPalette,
-  MODES,
-  PALETTES,
-  yearsOf,
-  type Mode,
-  type PaletteId,
-} from "./heat";
-import { bindHeatTooltip, renderHeatmap } from "./heatmap";
+import { applyPalette, MODES, paletteName, PALETTES, yearsOf, type Mode } from "./heat";
+import { bindHeatTooltip, chooseYear } from "./heatmap";
 import {
   asMode,
   asStyle,
@@ -26,9 +21,7 @@ import {
   type Style,
 } from "./prefs";
 import { settingsText, type SettingsText } from "./settings-text";
-import { completionCounts, dayOf, summarize, type Summary } from "./summary";
-import { copy } from "./strings";
-import { renderStyle } from "./variants";
+import { analyze, countsSignature, type Summary } from "./summary";
 import { within } from "./within";
 
 /** Preview width from which the overview's wide layout (captions, roomier cells) is drawn. */
@@ -39,7 +32,6 @@ const ANSWER_MS = 10000;
 
 const EMPTY: Summary = { overdue: 0, today: 0, doneToday: 0, plan: 0, rate: 0, pct: 0, hasPlan: false };
 
-const main = document.querySelector<HTMLElement>("main")!;
 const cardsHeading = document.querySelector<HTMLElement>("#cards-heading")!;
 const cards = document.querySelector<HTMLElement>("#cards")!;
 const cardsHint = document.querySelector<HTMLElement>("#cards-hint")!;
@@ -73,82 +65,29 @@ let drawnKey = "";
 // Read at once: the first draw then already has the right layout, without waiting for the observer.
 let wide = preview.clientWidth >= WIDE_AT;
 
-/** A stable signature of the daily counts, so a data event that changed nothing redraws nothing. */
-function signature(map: Map<string, number>): string {
-  const parts: string[] = [];
-  for (const [day, n] of map) if (n > 0) parts.push(`${day}:${n}`);
-  parts.sort();
-  return parts.join(",");
-}
-
-function paletteName(id: PaletteId, lang: "zh" | "en"): string {
-  const found = PALETTES.find((p) => p.id === id);
-  return found ? (lang === "zh" ? found.zh : found.en) : id;
-}
-
-/** The year is picked from NextTodo's own menu under the year button. */
-async function pickYear(anchor: HTMLElement): Promise<number | null> {
-  try {
-    if (!nt.ui?.choose) return null;
-    const chosen = await nt.ui.choose(
-      years.map((y) => ({ value: String(y), label: String(y) })),
-      { at: anchor, value: String(year) },
-    );
-    if (chosen === null) return null;
-    const value = Number(chosen);
-    return Number.isFinite(value) ? value : null;
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
-}
-
 function drawPreview() {
   const lang = nt.context.language;
   const dark = nt.context.theme?.dark === true;
-  const key = [
-    prefs.showOverview,
-    prefs.showHeatmap,
-    prefs.style,
-    prefs.mode,
-    prefs.palette,
-    year,
-    lang,
-    dark,
-    wide,
-    today,
-    summary.overdue,
-    summary.today,
-    summary.doneToday,
-    summary.plan,
-    summary.pct,
-    countsKey,
-    years.join(","),
-  ].join("|");
+  const key = viewKey({ prefs, summary, today, year, years, countsKey, wide, dark, lang });
   if (key === drawnKey) return;
   drawnKey = key;
 
-  const cardsToShow: HTMLElement[] = [];
-  if (prefs.showOverview) cardsToShow.push(renderStyle(prefs.style, summary, copy(lang), wide, dark));
-  if (prefs.showHeatmap) {
-    cardsToShow.push(
-      renderHeatmap({
-        mode: prefs.mode,
-        year,
-        palette: prefs.palette,
-        counts,
-        today,
-        lang,
-        dark,
-        years,
-        onPickYear: pickYear,
-        onYear: (next) => {
-          year = next;
-          drawPreview();
-        },
-      }),
-    );
-  }
+  const cardsToShow = renderCards({
+    prefs,
+    summary,
+    counts,
+    today,
+    year,
+    years,
+    wide,
+    dark,
+    lang,
+    onPickYear: (anchor) => chooseYear(years, year, anchor),
+    onYear: (next) => {
+      year = next;
+      drawPreview();
+    },
+  });
   if (cardsToShow.length === 0) {
     preview.replaceChildren(h("p", "preview-empty", settingsText(lang).previewEmpty));
   } else {
@@ -156,8 +95,7 @@ function drawPreview() {
   }
 }
 
-function drawHints() {
-  const t = settingsText(nt.context.language);
+function drawHints(t: SettingsText = settingsText(nt.context.language)) {
   styleHint.textContent = t.styleHints[prefs.style];
   modeHint.textContent = t.modeHints[prefs.mode];
   paletteHint.textContent = t.paletteHints[prefs.palette];
@@ -190,10 +128,20 @@ function syncControls() {
 }
 
 /** Keeps the choice; a write that fails (offline, too many writes) leaves the page as it is.
- * Writes go one after another, so a quick second click can't be overtaken by the first write. */
+ * Writes go one after another, so a quick second click can't be overtaken by the first write.
+ * `edits` and `pending` let a load that started earlier keep the newer local choice. */
 let saving: Promise<void> = Promise.resolve();
+let edits = 0;
+let pending = 0;
 function save<K extends keyof Prefs>(key: K, value: Prefs[K]) {
-  saving = saving.then(() => writePref(key, value)).catch(console.error);
+  edits++;
+  pending++;
+  saving = saving
+    .then(() => writePref(key, value))
+    .catch(console.error)
+    .finally(() => {
+      pending--;
+    });
 }
 
 function subSpan(text: string): HTMLElement {
@@ -241,12 +189,16 @@ function segmented(
   return control;
 }
 
+/** The language and theme the controls were built for; a context event that changes neither
+ * (a layout change, say) leaves them and their focus alone. */
+let controlsKey = "";
+
 /** Every heading, row and caption, in the UI language. Built again when the language or theme changes. */
 function drawControls() {
   const lang = nt.context.language;
   const dark = nt.context.theme?.dark === true;
+  controlsKey = `${lang}|${dark}`;
   const t: SettingsText = settingsText(lang);
-  main.dataset.scheme = dark ? "dark" : "light";
 
   cardsHeading.textContent = t.cardsSection;
   cardsHint.textContent = t.cardsHint;
@@ -299,7 +251,7 @@ function drawControls() {
 
   // Heatmap colour: one swatch per palette, the four steps of each as one strip.
   const paletteLabel = document.createTextNode(t.paletteRow);
-  const paletteSubEl = subSpan(t.paletteNames[prefs.palette]);
+  const paletteSubEl = subSpan(paletteName(prefs.palette, lang));
   paletteSub = paletteSubEl;
   const sw = h("div", "swatches");
   sw.setAttribute("slot", "end");
@@ -328,7 +280,7 @@ function drawControls() {
   swatches = sw;
   paletteRow.replaceChildren(paletteLabel, paletteSubEl, sw);
 
-  drawHints();
+  drawHints(t);
   syncSections();
 }
 
@@ -336,6 +288,8 @@ function drawControls() {
 let latest = 0;
 async function load() {
   const ticket = ++latest;
+  const editTicket = edits;
+  const pendingAtStart = pending;
   try {
     const [data, kept] = await Promise.all([
       within(nt.data(), ANSWER_MS).catch((error: unknown) => {
@@ -347,12 +301,15 @@ async function load() {
       readPrefs(),
     ]);
     if (ticket !== latest) return;
-    prefs = kept;
+    // A choice made while this read was under way, or a write still pending when it started, is
+    // newer than what storage gave back: keep the local choice.
+    if (edits === editTicket && pendingAtStart === 0) prefs = kept;
     if (data) {
       today = dayOf(new Date());
-      summary = summarize(data, today);
-      counts = completionCounts(data);
-      countsKey = signature(counts);
+      const result = analyze(data, today);
+      summary = result.summary;
+      counts = result.counts;
+      countsKey = countsSignature(counts);
       years = yearsOf(counts, today);
       if (!years.includes(year)) year = Number(today.slice(0, 4));
     }
@@ -362,26 +319,42 @@ async function load() {
     // show the empty preview.
     console.error(error);
     summary = EMPTY;
+    counts = new Map();
+    countsKey = "";
+    years = [new Date().getFullYear()];
+    if (!years.includes(year)) year = years[0];
   }
   syncControls();
   drawPreview();
 }
 
+/** The preview's “today” moves on with no data changing: reload once the day has turned. */
+function refresh() {
+  if (today !== dayOf(new Date())) void load();
+}
+
 nt.on("data", () => void load());
 nt.on("context", () => {
-  drawControls();
+  const key = `${nt.context.language}|${nt.context.theme?.dark === true}`;
+  if (key !== controlsKey) drawControls();
   drawPreview();
 });
 // The preview fills the page's width: switch between the narrow and wide layout as it changes.
 // Redrawing changes the preview's height, so it waits for the next frame: resizing an observed
 // element inside the observer's callback makes the browser report a "ResizeObserver loop completed
 // with undelivered notifications" error, which NextTodo shows as the whole plugin failing.
+let resizeFrame = 0;
 new ResizeObserver(() => {
   const next = preview.clientWidth >= WIDE_AT;
   if (next === wide) return;
   wide = next;
-  requestAnimationFrame(drawPreview);
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(drawPreview);
 }).observe(preview);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refresh();
+});
+window.addEventListener("focus", refresh);
 
 bindHeatTooltip();
 drawControls();

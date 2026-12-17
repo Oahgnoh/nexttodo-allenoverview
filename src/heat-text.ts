@@ -69,7 +69,7 @@ export function heatText(lang: Lang): HeatText {
     yearPick: "Choose a year",
     yearName: (year) => String(year),
     emptyHint: "Finish your first task and this fills in",
-      summary: (range, total, activeDays, streak) =>
-        `Completion heatmap, ${range}: ${fmt(total)} done on ${fmt(activeDays)} ${activeDays === 1 ? "day" : "days"}${streak >= 2 ? `, ${fmt(streak)}-day streak` : ""}`,
+    summary: (range, total, activeDays, streak) =>
+      `Completion heatmap, ${range}: ${fmt(total)} done on ${fmt(activeDays)} ${activeDays === 1 ? "day" : "days"}${streak >= 2 ? `, ${fmt(streak)}-day streak` : ""}`,
   };
 }

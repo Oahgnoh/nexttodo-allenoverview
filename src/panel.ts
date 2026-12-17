@@ -5,12 +5,12 @@ import "./styles/base.css";
 import "./styles/overview.css";
 import "./styles/heatmap.css";
 import type { Data } from "@nexttodo/plugin";
+import { renderCards, viewKey } from "./cards";
+import { dayOf } from "./dates";
 import { yearsOf } from "./heat";
-import { bindHeatTooltip, renderHeatmap } from "./heatmap";
+import { bindHeatTooltip, chooseYear } from "./heatmap";
 import { DEFAULT_PREFS, readPrefs, type Prefs } from "./prefs";
-import { completionCounts, dayOf, summarize, type Summary } from "./summary";
-import { copy } from "./strings";
-import { renderStyle } from "./variants";
+import { analyze, countsSignature, type Summary } from "./summary";
 import { within } from "./within";
 
 /** Strip width from which captions sit beside the labels and the cells get roomier. */
@@ -31,90 +31,41 @@ let year = new Date().getFullYear();
 let drawnDay = "";
 let drawnKey = "";
 
-/** A stable signature of the daily counts, so a data event that changed nothing redraws nothing. */
-function signature(map: Map<string, number>): string {
-  const parts: string[] = [];
-  for (const [day, n] of map) if (n > 0) parts.push(`${day}:${n}`);
-  parts.sort();
-  return parts.join(",");
-}
-
-/** The year is picked from NextTodo's own menu under the year button, so it is never cut off by the
- * panel's frame. */
-async function pickYear(anchor: HTMLElement): Promise<number | null> {
-  try {
-    if (!nt.ui?.choose) return null;
-    const chosen = await nt.ui.choose(
-      years.map((y) => ({ value: String(y), label: String(y) })),
-      { at: anchor, value: String(year) },
-    );
-    if (chosen === null) return null;
-    const value = Number(chosen);
-    return Number.isFinite(value) ? value : null;
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
-}
-
 function draw() {
   if (!summary) return;
   const lang = nt.context.language;
   const dark = nt.context.theme?.dark === true;
-  const c = copy(lang);
   // Data arrives often (every sync, every ticked task) and the choices can change in settings;
   // redraw only when what is shown would change.
-  const key = [
-    prefs.style,
-    prefs.showOverview,
-    prefs.showHeatmap,
-    prefs.mode,
-    prefs.palette,
-    year,
-    c.lang,
-    dark,
-    wide,
-    summary.overdue,
-    summary.today,
-    summary.doneToday,
-    summary.plan,
-    summary.pct,
-    drawnDay,
-    countsKey,
-    years.join(","),
-  ].join("|");
+  const key = viewKey({ prefs, summary, today: drawnDay, year, years, countsKey, wide, dark, lang });
   if (key === drawnKey) return;
   drawnKey = key;
 
-  const cards: HTMLElement[] = [];
-  if (prefs.showOverview) cards.push(renderStyle(prefs.style, summary, c, wide, dark));
-  if (prefs.showHeatmap) {
-    cards.push(
-      renderHeatmap({
-        mode: prefs.mode,
-        year,
-        palette: prefs.palette,
-        counts,
-        today: drawnDay,
-        lang,
-        dark,
-        years,
-        onPickYear: pickYear,
-        onYear: (next) => {
-          year = next;
-          draw();
-        },
-      }),
-    );
-  }
+  const cards = renderCards({
+    prefs,
+    summary,
+    counts,
+    today: drawnDay,
+    year,
+    years,
+    wide,
+    dark,
+    lang,
+    onPickYear: (anchor) => chooseYear(years, year, anchor),
+    onYear: (next) => {
+      year = next;
+      draw();
+    },
+  });
   mount.replaceChildren(...cards);
 }
 
 function apply(data: Data, next: Prefs) {
   drawnDay = dayOf(new Date());
-  summary = summarize(data, drawnDay);
-  counts = completionCounts(data);
-  countsKey = signature(counts);
+  const result = analyze(data, drawnDay);
+  summary = result.summary;
+  counts = result.counts;
+  countsKey = countsSignature(counts);
   years = yearsOf(counts, drawnDay);
   // The selected year may have lost its last record, or this may be the first load: go back to this year.
   if (!years.includes(year)) year = Number(drawnDay.slice(0, 4));
@@ -124,14 +75,17 @@ function apply(data: Data, next: Prefs) {
 
 /** Only the latest request counts: an answer overtaken by a newer one is dropped. */
 let latest = 0;
+/** Which settings read is the latest, so a slower earlier read cannot overwrite a newer one. */
+let prefsSeq = 0;
 let retry = 0;
 async function load() {
   const ticket = ++latest;
+  const prefsTicket = ++prefsSeq;
   clearTimeout(retry);
   try {
     const [data, nextPrefs] = await Promise.all([within(nt.data(), ANSWER_MS), readPrefs()]);
     if (ticket !== latest) return;
-    apply(data, nextPrefs);
+    apply(data, prefsTicket === prefsSeq ? nextPrefs : prefs);
   } catch (error) {
     if (ticket !== latest) return;
     const code = (error as { code?: string }).code;
@@ -157,8 +111,9 @@ function samePrefs(a: Prefs, b: Prefs): boolean {
 /** The choices may have been changed in settings while this panel stayed on screen: pick them up
  * whenever the panel is looked at again. */
 async function syncPrefs() {
+  const ticket = ++prefsSeq;
   const next = await readPrefs();
-  if (samePrefs(next, prefs)) return;
+  if (ticket !== prefsSeq || samePrefs(next, prefs)) return;
   prefs = next;
   draw();
 }
@@ -187,11 +142,13 @@ function refresh() {
  * resizing an observed element inside the observer's callback makes the browser report a
  * "ResizeObserver loop completed with undelivered notifications" error, which NextTodo shows as the
  * whole plugin failing. */
+let resizeFrame = 0;
 new ResizeObserver(() => {
   const next = mount.clientWidth >= WIDE_AT;
   if (next === wide) return;
   wide = next;
-  requestAnimationFrame(draw);
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(draw);
 }).observe(mount);
 
 nt.on("data", () => {

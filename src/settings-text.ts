@@ -21,7 +21,6 @@ export interface SettingsText {
   modeNames: Record<Mode, string>;
   modeHints: Record<Mode, string>;
   paletteRow: string;
-  paletteNames: Record<PaletteId, string>;
   paletteHints: Record<PaletteId, string>;
   preview: string;
   previewEmpty: string;
@@ -53,7 +52,6 @@ export function settingsText(lang: Lang): SettingsText {
         year: "January–December, the future faint, past years switchable.",
       },
       paletteRow: "Color",
-      paletteNames: { pine: "Pine", amber: "Amber", lake: "Lake", iris: "Iris", rose: "Rose", graphite: "Graphite" },
       paletteHints: {
         pine: "Matches NextTodo's own green, quiet and familiar.",
         amber: "The warm orange of the reference, eye-catching.",
@@ -90,7 +88,6 @@ export function settingsText(lang: Lang): SettingsText {
       year: "按 1–12 月显示，未来留白，可切换往年。",
     },
     paletteRow: "颜色",
-    paletteNames: { pine: "松绿", amber: "暖橙", lake: "湖蓝", iris: "靛紫", rose: "玫红", graphite: "石墨" },
     paletteHints: {
       pine: "与 NextTodo 主色一致，安静耐看。",
       amber: "参考图的暖橙，温暖醒目。",

@@ -1,4 +1,5 @@
 import type { Data } from "@nexttodo/plugin";
+import { dayOf, isDay } from "./dates";
 
 /** The four numbers shown at the top of Next, all about today, and what is worked out from them. */
 export interface Summary {
@@ -18,26 +19,6 @@ export interface Summary {
   hasPlan: boolean;
 }
 
-/** A day on this device as `YYYY-MM-DD`, as due dates are written. Never `toISOString()` (UTC). */
-export function dayOf(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
-const OPEN: ReadonlySet<string> = new Set(["ready", "waiting", "paused"]);
-
-/** Root folder of a folder, walking up to a folder with no parent. */
-function rootOf(folderId: string | null, parents: Map<string, string | null>): string | null {
-  let at = folderId;
-  const seen = new Set<string>();
-  while (at !== null && parents.has(at) && !seen.has(at)) {
-    seen.add(at);
-    const parent = parents.get(at) ?? null;
-    if (parent === null) break;
-    at = parent;
-  }
-  return at;
-}
-
 export type Task = Data["tasks"][number];
 
 /** Tells whether a task is the user's own, as Next and Completed count them: own folders, and
@@ -52,6 +33,26 @@ export function mineOf(data: Data): Mine {
   const parents = new Map(folders.map((f) => [f.id, f.parent_id] as const));
   const byId = new Map(folders.map((f) => [f.id, f] as const));
   const shares = new Map((data.shares ?? []).map((s) => [s.folder_id, s] as const));
+  // The root of a folder is walked once and remembered: every task in the same subtree reuses it.
+  const roots = new Map<string, string | null>();
+  const rootOf = (folderId: string): string | null => {
+    let at: string | null = folderId;
+    const path: string[] = [];
+    const seen = new Set<string>();
+    while (at !== null && parents.has(at) && !seen.has(at)) {
+      if (roots.has(at)) {
+        at = roots.get(at) ?? null;
+        break;
+      }
+      seen.add(at);
+      path.push(at);
+      const parent: string | null = parents.get(at) ?? null;
+      if (parent === null) break;
+      at = parent;
+    }
+    for (const node of path) roots.set(node, at);
+    return at;
+  };
 
   return (task: Task): boolean => {
     if (task.folder_id === null) return true;
@@ -60,7 +61,7 @@ export function mineOf(data: Data): Mine {
     if (folder.plugin?.access === "hidden") return false;
     // A folder of a plugin the user can see counts like their own.
     if (folder.plugin) return true;
-    const root = rootOf(folder.id, parents);
+    const root = rootOf(folder.id);
     if (root === null) return true;
     const share = shares.get(root);
     if (!share) return true;
@@ -75,8 +76,7 @@ export function mineOf(data: Data): Mine {
 /** Tasks finished on each local day, as `YYYY-MM-DD`: tasks done and not given up (`done_at`) plus
  * every recorded completion of a repeating task (`completions[].done`, deleted ones left out),
  * counting only the user's own tasks. Both the overview strip and the heatmap count the same. */
-export function completionCounts(data: Data): Map<string, number> {
-  const mine = mineOf(data);
+export function completionCounts(data: Data, mine: Mine = mineOf(data)): Map<string, number> {
   const tasks = data.tasks ?? [];
   const byId = new Map(tasks.map((t) => [t.id, t] as const));
   const counts = new Map<string, number>();
@@ -85,14 +85,16 @@ export function completionCounts(data: Data): Map<string, number> {
   };
 
   for (const task of tasks) {
-    if (task.status !== "done" || typeof task.done_at !== "number") continue;
+    if (task.status !== "done" || typeof task.done_at !== "number" || !Number.isFinite(task.done_at)) continue;
     if (!mine(task)) continue;
-    add(dayOf(new Date(task.done_at)));
+    const date = new Date(task.done_at);
+    if (Number.isNaN(date.getTime())) continue;
+    add(dayOf(date));
   }
 
   for (const record of data.completions ?? []) {
     if (!record || record.deleted) continue;
-    if (typeof record.done !== "string") continue;
+    if (!isDay(record.done)) continue;
     const task = byId.get(record.task_id);
     if (!task || !mine(task)) continue;
     add(record.done);
@@ -103,29 +105,51 @@ export function completionCounts(data: Data): Map<string, number> {
 
 /** Summarises the tasks that are the user's, focused on today: what is overdue, what is due today,
  * what was finished today, and how much of today is done. */
-export function summarize(data: Data, today: string = dayOf(new Date())): Summary {
-  const mine = mineOf(data);
-
+export function summarize(
+  data: Data,
+  today: string = dayOf(new Date()),
+  counts?: Map<string, number>,
+  mine: Mine = mineOf(data),
+): Summary {
   let todayCount = 0;
   let overdue = 0;
 
   for (const task of data.tasks ?? []) {
+    // Ready and waiting only: done, dropped, paused (set aside on purpose) and anything unknown.
+    if (task.status !== "ready" && task.status !== "waiting") continue;
+    if (!task.due) continue;
     if (!mine(task)) continue;
-    if (task.status === "done" || task.status === "dropped") continue;
-    if (!OPEN.has(task.status)) continue;
-    // Paused repeating tasks are set aside on purpose: neither due today nor overdue.
-    if (task.status === "paused" || !task.due) continue;
     if (task.due.date === today) todayCount += 1;
     else if (task.due.date < today) overdue += 1;
   }
 
   // Every completion dated today counts, whether the task was due today, overdue or a later day,
   // and repeating tasks' records count too, exactly as the heatmap's square for today does.
-  const doneToday = completionCounts(data).get(today) ?? 0;
+  const doneToday = (counts ?? completionCounts(data, mine)).get(today) ?? 0;
   const plan = todayCount + doneToday;
   const rate = plan > 0 ? doneToday / plan : 0;
   // 100% only once nothing is left for today: rounding must not claim a finished day while a task
   // is still open. A day with nothing planned shows "—" rather than a misleading 0% or 100%.
   const pct = plan === 0 ? 0 : todayCount === 0 ? 100 : Math.min(99, Math.round(rate * 100));
   return { overdue, today: todayCount, doneToday, plan, rate, pct, hasPlan: plan > 0 };
+}
+
+export interface Analysis {
+  summary: Summary;
+  counts: Map<string, number>;
+}
+
+/** Both cards' numbers from one walk over the data: the daily counts, then today's four numbers. */
+export function analyze(data: Data, today: string = dayOf(new Date())): Analysis {
+  const mine = mineOf(data);
+  const counts = completionCounts(data, mine);
+  return { summary: summarize(data, today, counts, mine), counts };
+}
+
+/** A stable signature of the daily counts, so a data event that changed nothing redraws nothing. */
+export function countsSignature(counts: Map<string, number>): string {
+  const parts: string[] = [];
+  for (const [day, n] of counts) if (n > 0) parts.push(`${day}:${n}`);
+  parts.sort();
+  return parts.join(",");
 }

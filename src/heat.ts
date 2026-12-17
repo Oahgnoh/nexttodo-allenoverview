@@ -1,6 +1,9 @@
 // Completion history for the heatmap: how many tasks were finished on each day, the two grids
 // (rolling year / calendar year), the fixed intensity levels and the six palettes.
 
+import { addDays, dayOf, daysBetween, mondayOf, parseDay } from "./dates";
+import type { Lang } from "./strings";
+
 export type Mode = "rolling" | "year";
 
 /** In the order the settings page offers them. */
@@ -24,6 +27,12 @@ export const PALETTE_IDS: readonly PaletteId[] = PALETTES.map((p) => p.id);
 
 /** Matches NextTodo's own green, quiet and familiar. */
 export const DEFAULT_PALETTE: PaletteId = "pine";
+
+/** A palette's name in the interface's language. */
+export function paletteName(id: PaletteId, lang: Lang): string {
+  const found = PALETTES.find((p) => p.id === id);
+  return found ? (lang === "zh" ? found.zh : found.en) : id;
+}
 
 /** The four steps of every palette, a light and a dark set. Kept here rather than in CSS so the
  * stylesheet uses nothing but the theme's variables, and the card can switch sets with the theme. */
@@ -63,34 +72,6 @@ export function applyPalette(el: HTMLElement, palette: PaletteId, dark: boolean)
   el.style.setProperty("--p4", steps[3]);
 }
 
-/* ---------- Dates (local, never UTC-shifted) ---------- */
-
-export function parseDay(day: string): Date {
-  const [y, m, d] = day.split("-").map(Number);
-  return new Date(y, m - 1, d);
-}
-
-export function ymd(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
-function addDays(date: Date, n: number): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
-}
-
-/** Monday of the week a day falls in (weeks start on Monday, as Chinese calendars do). */
-function mondayOf(date: Date): Date {
-  return addDays(date, -((date.getDay() + 6) % 7));
-}
-
-function daysBetween(from: string, to: string): number {
-  const a = parseDay(from);
-  const b = parseDay(to);
-  return Math.round(
-    (Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000,
-  );
-}
-
 /* ---------- Years ---------- */
 
 /** Years worth offering in the calendar-year layout: this year, plus any earlier year with a
@@ -98,7 +79,9 @@ function daysBetween(from: string, to: string): number {
 export function yearsOf(counts: Map<string, number>, today: string): number[] {
   const years = new Set<number>([Number(today.slice(0, 4))]);
   for (const [day, n] of counts) {
-    if (n > 0) years.add(Number(day.slice(0, 4)));
+    if (n <= 0) continue;
+    const year = Number(day.slice(0, 4));
+    if (Number.isInteger(year)) years.add(year);
   }
   return [...years].sort((a, b) => b - a);
 }
@@ -150,23 +133,24 @@ export function buildGrid(mode: Mode, year: number, counts: Map<string, number>,
     const first = new Date(year, 0, 1);
     const last = new Date(year, 11, 31);
     start = mondayOf(first);
-    cols = Math.round(daysBetween(ymd(start), ymd(mondayOf(last))) / 7) + 1;
+    cols = Math.round(daysBetween(dayOf(start), dayOf(mondayOf(last))) / 7) + 1;
   }
 
   const weeks: DayCell[][] = [];
   const labels: Array<{ col: number; month: number }> = [];
   let total = 0;
   let activeDays = 0;
+  // One cursor day stepped forward, rather than a fresh Date for every cell.
+  const cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
 
   for (let c = 0; c < cols; c++) {
     const week: DayCell[] = [];
     for (let r = 0; r < 7; r++) {
-      const d = addDays(start, c * 7 + r);
-      const day = ymd(d);
+      const day = dayOf(cursor);
       let out = false;
       let future = false;
       if (mode === "year") {
-        if (d.getFullYear() !== year) out = true;
+        if (cursor.getFullYear() !== year) out = true;
         else if (day > today) future = true;
       } else if (day > today) {
         out = true;
@@ -177,18 +161,25 @@ export function buildGrid(mode: Mode, year: number, counts: Map<string, number>,
         if (count > 0) activeDays++;
       }
       week.push({ date: day, count, level: levelOf(count), future, out, today: day === today });
-      if (!out && d.getDate() === 1) labels.push({ col: c, month: d.getMonth() });
+      if (!out && cursor.getDate() === 1) labels.push({ col: c, month: cursor.getMonth() });
+      cursor.setDate(cursor.getDate() + 1);
     }
     weeks.push(week);
   }
 
   let streak = 0;
   if (mode === "rolling") {
-    let d = end;
-    if ((counts.get(ymd(d)) ?? 0) === 0) d = addDays(d, -1);
-    while (ymd(d) >= ymd(start) && (counts.get(ymd(d)) ?? 0) > 0) {
+    const startDay = dayOf(start);
+    const cursor = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+    let day = dayOf(cursor);
+    if ((counts.get(day) ?? 0) === 0) {
+      cursor.setDate(cursor.getDate() - 1);
+      day = dayOf(cursor);
+    }
+    while (day >= startDay && (counts.get(day) ?? 0) > 0) {
       streak++;
-      d = addDays(d, -1);
+      cursor.setDate(cursor.getDate() - 1);
+      day = dayOf(cursor);
     }
   }
 

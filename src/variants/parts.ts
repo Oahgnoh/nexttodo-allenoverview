@@ -1,8 +1,9 @@
-// What the three styles share: the order the four numbers are shown in, the card frame, the
-// numerals, the fixed overview colours, and one bar for today whose two segments are what is
-// done and what is still to do.
+// What the three styles share: the order the four numbers are shown in, the card frame, one
+// number's cell, the fixed overview colours, and one bar for today whose two segments are what
+// is done and what is still to do.
 
 import { h } from "../dom";
+import type { Style } from "../prefs";
 import type { Copy, Key } from "../strings";
 import type { Summary } from "../summary";
 
@@ -26,8 +27,6 @@ export function valueOf(s: Summary, key: Key): number {
 
 /** Values with four or more digits get tighter numerals (and lose the unit) on narrow panels. */
 export const TIGHT_FROM = 1000;
-
-export type StyleName = "tiles" | "ring" | "masthead";
 
 /** One tone's deep colour for numerals and, for the tinted tiles, its wash. */
 export interface ToneColors {
@@ -87,7 +86,7 @@ export function applyOverviewColors(el: HTMLElement, dark: boolean): void {
 export function root(
   s: Summary,
   c: Copy,
-  style: StyleName,
+  style: Style,
   wide: boolean,
   dark: boolean,
 ): HTMLElement {
@@ -99,25 +98,30 @@ export function root(
   return el;
 }
 
-/** One bar for today: done today (green) and still due today (amber), each a share of today's
- * total, so a full bar means today is finished. Overdue is not part of it — it keeps its own
- * column. The rate beside it is the one piece of the bar a screen reader hears. */
+/** The segments of a bar or line for today: done today (green) and still due today (amber), each
+ * sized by its share of today's total. Overdue is not part of it. */
+export function barSegments(s: Summary): HTMLElement[] {
+  if (!s.hasPlan) return [];
+  const segs: Array<[string, number]> = [
+    ["done", s.doneToday],
+    ["today", s.today],
+  ];
+  const parts: HTMLElement[] = [];
+  for (const [name, value] of segs) {
+    if (value <= 0) continue;
+    const seg = h("i", `nv-seg nv-seg-${name}`);
+    seg.style.flexGrow = String(value);
+    parts.push(seg);
+  }
+  return parts;
+}
+
+/** One bar for today with today's rate beside it: the one piece of the bar a screen reader hears. */
 export function barRow(s: Summary, c: Copy, wide: boolean): HTMLElement {
   const row = h("div", "nv-progress");
   const bar = h("div", "nv-bar");
   bar.setAttribute("aria-hidden", "true");
-  if (s.hasPlan) {
-    const segs: Array<[string, number]> = [
-      ["done", s.doneToday],
-      ["today", s.today],
-    ];
-    for (const [name, value] of segs) {
-      if (value <= 0) continue;
-      const seg = h("i", `nv-seg nv-seg-${name}`);
-      seg.style.flexGrow = String(value);
-      bar.append(seg);
-    }
-  }
+  bar.append(...barSegments(s));
   const rate = c.progress(s);
   const pct = h("span", `nv-pct${!s.hasPlan || s.pct === 0 ? " is-muted" : ""}`, c.pct(s, wide));
   pct.title = rate;
@@ -132,6 +136,46 @@ export function figure(value: number, c: Copy, numClass: string, withUnit: boole
   const box = h("div", "nv-figure", h("span", numClass ? `nv-num ${numClass}` : "nv-num", fig.text));
   if (withUnit && c.unit && !fig.compact) box.append(h("span", "nv-unit", c.unit));
   return box;
+}
+
+/** Classes one style uses for one of the four numbers. */
+interface CellClasses {
+  cell: string;
+  head: string;
+  label: string;
+  cap: string;
+  num: string;
+  fig: string;
+}
+
+const CELLS: Record<Style, CellClasses> = {
+  tiles: { cell: "tile", head: "tile-head", label: "tile-lab", cap: "tile-cap", num: "tile-num", fig: "tile-fig" },
+  ring: { cell: "ring-cell", head: "ring-head", label: "ring-name", cap: "ring-cap", num: "ring-num", fig: "ring-fig" },
+  masthead: { cell: "mast-stat", head: "mast-head", label: "mast-name", cap: "mast-cap", num: "mast-num", fig: "mast-fig" },
+};
+
+/** One of the four numbers: label and caption above, the coloured numeral below. The cell speaks
+ * its own label once and keeps the drawing inside out of the reading. */
+export function statCell(style: Style, key: Key, s: Summary, c: Copy): HTMLElement {
+  const cls = CELLS[style];
+  const value = valueOf(s, key);
+  const spoken = c.spoken(key, value);
+  const el = h("div", `${cls.cell} t-${key}${value === 0 ? " is-zero" : ""}`);
+  el.setAttribute("role", "group");
+  el.setAttribute("aria-label", spoken);
+  el.title = spoken;
+
+  const head = h(
+    "div",
+    cls.head,
+    h("span", cls.label, c.labels[key]),
+    h("span", cls.cap, c.caption(s, key)),
+  );
+  const fig = figure(value, c, cls.num, true);
+  fig.classList.add(cls.fig);
+  silent(head, fig);
+  el.append(head, fig);
+  return el;
 }
 
 /** Keeps the drawing inside a cell out of the reading: the cell speaks its own label once. */

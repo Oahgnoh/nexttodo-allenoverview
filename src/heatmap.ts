@@ -2,8 +2,9 @@
 // palettes. Width adaptation is done in CSS with container queries on .hm-host, so the same markup
 // fits a narrow phone panel, a wide panel and the settings preview.
 
+import { parseDay } from "./dates";
 import { h } from "./dom";
-import { applyPalette, buildGrid, parseDay, type DayCell, type Mode, type PaletteId } from "./heat";
+import { applyPalette, buildGrid, type DayCell, type Mode, type PaletteId } from "./heat";
 import { heatText, type HeatText } from "./heat-text";
 import type { Lang } from "./strings";
 
@@ -54,8 +55,6 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
   const range = o.mode === "rolling" ? t.last12 : t.yearName(o.year);
 
   const host = h("div", "hm-host");
-  // The palette has a light and a dark set of steps; the host's theme says which one to use.
-  host.dataset.scheme = o.dark ? "dark" : "light";
 
   const card = h("section", `hm hm-mode-${o.mode}`);
   card.dataset.pal = o.palette;
@@ -167,6 +166,23 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
   return host;
 }
 
+/** Opens NextTodo's own menu under `anchor` and gives the year picked, or null when it is closed. */
+export async function chooseYear(years: number[], current: number, anchor: HTMLElement): Promise<number | null> {
+  try {
+    if (!nt.ui?.choose) return null;
+    const chosen = await nt.ui.choose(
+      years.map((y) => ({ value: String(y), label: String(y) })),
+      { at: anchor, value: String(current) },
+    );
+    if (chosen === null) return null;
+    const value = Number(chosen);
+    return Number.isFinite(value) ? value : null;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
 let tipBound = false;
 
 /** One shared tooltip for every heatmap on the page, shown beside the cell under the pointer.
@@ -178,24 +194,39 @@ export function bindHeatTooltip(): void {
   tip.setAttribute("aria-hidden", "true");
   document.body.append(tip);
 
+  // The text and the cell's box are only read when the pointer enters another cell: moving inside
+  // one cell then costs a style write, not a text rewrite and a layout read per event.
+  let active: HTMLElement | null = null;
+  let box: DOMRect | null = null;
+  let below = false;
+
+  const hide = () => {
+    if (active === null) return;
+    active = null;
+    box = null;
+    tip.classList.remove("is-on");
+  };
   const show = (event: PointerEvent) => {
     const cell = (event.target as Element | null)?.closest?.<HTMLElement>(".hm-cell");
     const text = cell?.dataset.tip;
     if (!cell || !text) {
-      tip.classList.remove("is-on");
+      hide();
       return;
     }
-    tip.textContent = text;
-    const box = cell.getBoundingClientRect();
-    const below = box.top < 54;
+    if (cell !== active) {
+      active = cell;
+      box = cell.getBoundingClientRect();
+      below = box.top < 54;
+      tip.textContent = text;
+      tip.classList.toggle("is-below", below);
+    }
+    const rect = box as DOMRect;
     const half = 104;
     const x = Math.min(Math.max(event.clientX, half), Math.max(half, window.innerWidth - half));
-    tip.classList.toggle("is-below", below);
     tip.style.left = `${x}px`;
-    tip.style.top = `${below ? box.bottom : box.top}px`;
+    tip.style.top = `${below ? rect.bottom : rect.top}px`;
     tip.classList.add("is-on");
   };
-  const hide = () => tip.classList.remove("is-on");
 
   document.addEventListener("pointermove", show);
   document.addEventListener("pointerdown", show);

@@ -3,9 +3,9 @@
 // sit beside it, 2 × 2 on a narrow panel and in one row divided by hairlines when wide.
 
 import { h } from "../dom";
-import type { Copy, Key } from "../strings";
+import type { Copy } from "../strings";
 import type { Summary } from "../summary";
-import { figure, ORDER, root, silent, valueOf } from "./parts";
+import { ORDER, root, silent, statCell } from "./parts";
 
 const NS = "http://www.w3.org/2000/svg";
 const RADIUS = 26;
@@ -13,6 +13,8 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const STROKE = 6.4;
 /** Length left between the two arcs so their round caps never touch. */
 const GAP = 8;
+/** The shortest arc still drawn when a segment is tiny; its round caps make it a visible dot. */
+const MIN_ARC = 0.5;
 
 function ring(s: Summary, c: Copy): HTMLElement {
   const wrap = h("div", "ring");
@@ -44,9 +46,22 @@ function ring(s: Summary, c: Copy): HTMLElement {
     };
     const doneFrac = s.doneToday / s.plan;
     if (s.doneToday > 0 && s.today > 0) {
-      // Each arc gives up half the gap at both ends; round caps reach 3.2 px into it.
-      arc("ring-done", GAP / 2 / CIRCUMFERENCE, doneFrac * CIRCUMFERENCE - GAP);
-      arc("ring-today", doneFrac + GAP / 2 / CIRCUMFERENCE, (1 - doneFrac) * CIRCUMFERENCE - GAP);
+      const doneLen = doneFrac * CIRCUMFERENCE;
+      const todayLen = (1 - doneFrac) * CIRCUMFERENCE;
+      // Each arc gives up half the gap at both ends; round caps reach 3.2 px into it. A segment
+      // shorter than the full gap narrows the gap instead, so both lengths stay positive: a
+      // negative dash length is ignored and the arc would cover the whole ring.
+      const gap = Math.max(0, Math.min(GAP, Math.min(doneLen, todayLen) - MIN_ARC));
+      const half = gap / 2 / CIRCUMFERENCE;
+      // The longer arc goes underneath, so a sliver's dot stays visible when the gap is narrowed
+      // below the round caps' reach.
+      if (doneLen <= todayLen) {
+        arc("ring-today", doneFrac + half, todayLen - gap);
+        arc("ring-done", half, doneLen - gap);
+      } else {
+        arc("ring-done", half, doneLen - gap);
+        arc("ring-today", doneFrac + half, todayLen - gap);
+      }
     } else if (s.doneToday > 0) {
       arc("ring-done", 0, CIRCUMFERENCE - 0.02);
     } else {
@@ -58,27 +73,6 @@ function ring(s: Summary, c: Copy): HTMLElement {
   const center = h("div", `ring-center${muted ? " is-muted" : ""}`, c.pct(s, false));
   wrap.append(svg, center);
   return wrap;
-}
-
-function cell(key: Key, s: Summary, c: Copy): HTMLElement {
-  const value = valueOf(s, key);
-  const spoken = c.spoken(key, value);
-  const el = h("div", `ring-cell t-${key}${value === 0 ? " is-zero" : ""}`);
-  el.setAttribute("role", "group");
-  el.setAttribute("aria-label", spoken);
-  el.title = spoken;
-
-  const head = h(
-    "div",
-    "ring-head",
-    h("span", "ring-name", c.labels[key]),
-    h("span", "ring-cap", c.caption(s, key)),
-  );
-  const fig = figure(value, c, "ring-num", true);
-  fig.classList.add("ring-fig");
-  silent(head, fig);
-  el.append(head, fig);
-  return el;
 }
 
 export function renderRing(s: Summary, c: Copy, wide: boolean, dark: boolean): HTMLElement {
@@ -94,7 +88,7 @@ export function renderRing(s: Summary, c: Copy, wide: boolean, dark: boolean): H
   col.title = spokenRate;
 
   const grid = h("div", "ring-grid");
-  for (const key of ORDER) grid.append(cell(key, s, c));
+  for (const key of ORDER) grid.append(statCell("ring", key, s, c));
 
   el.append(h("div", "nv-card", h("div", "ring-body", col, grid)));
   return el;
