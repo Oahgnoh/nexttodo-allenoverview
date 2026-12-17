@@ -129,7 +129,7 @@ function drawPreview() {
   drawnKey = key;
 
   const cardsToShow: HTMLElement[] = [];
-  if (prefs.showOverview) cardsToShow.push(renderStyle(prefs.style, summary, copy(lang), wide));
+  if (prefs.showOverview) cardsToShow.push(renderStyle(prefs.style, summary, copy(lang), wide, dark));
   if (prefs.showHeatmap) {
     cardsToShow.push(
       renderHeatmap({

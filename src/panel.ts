@@ -87,7 +87,7 @@ function draw() {
   drawnKey = key;
 
   const cards: HTMLElement[] = [];
-  if (prefs.showOverview) cards.push(renderStyle(prefs.style, summary, c, wide));
+  if (prefs.showOverview) cards.push(renderStyle(prefs.style, summary, c, wide, dark));
   if (prefs.showHeatmap) {
     cards.push(
       renderHeatmap({

@@ -1,5 +1,6 @@
 // What the three styles share: the order the four numbers are shown in, the card frame, the
-// numerals, and one bar for today whose two segments are what is done and what is still to do.
+// numerals, the fixed overview colours, and one bar for today whose two segments are what is
+// done and what is still to do.
 
 import { h } from "../dom";
 import type { Copy, Key } from "../strings";
@@ -8,14 +9,6 @@ import type { Summary } from "../summary";
 /** Today's four numbers, in the order the strip shows them: overdue first, then today's to-do,
  * what was finished today, and today's total. */
 export const ORDER: readonly Key[] = ["overdue", "today", "done", "plan"];
-
-/** The colour tone each dimension takes: overdue red, today amber, done green, plan neutral. */
-export const TONE: Record<Key, string> = {
-  overdue: "overdue",
-  today: "today",
-  done: "done",
-  plan: "planned",
-};
 
 /** The number behind one of the four keys. */
 export function valueOf(s: Summary, key: Key): number {
@@ -34,14 +27,75 @@ export function valueOf(s: Summary, key: Key): number {
 /** Values with four or more digits get tighter numerals (and lose the unit) on narrow panels. */
 export const TIGHT_FROM = 1000;
 
-export type StyleName = "ledger" | "headline" | "line";
+export type StyleName = "tiles" | "ring" | "masthead";
+
+/** One tone's deep colour for numerals and, for the tinted tiles, its wash. */
+export interface ToneColors {
+  deep: string;
+  wash: string;
+}
+
+export interface OverviewColors {
+  overdue: ToneColors;
+  today: ToneColors;
+  done: ToneColors;
+  plan: ToneColors;
+  zeroWash: string;
+  track: string;
+  barToday: string;
+}
+
+/** The fixed four-colour set of the overview strip, light and dark. Kept in script and written as
+ * inline variables, like the heatmap palettes, so the stylesheet itself only names roles. Done is
+ * the heatmap's pine green; every deep-on-wash pair clears 4.5:1, and every deep on the card
+ * clears 5:1. */
+export const OVERVIEW_COLORS: Record<"light" | "dark", OverviewColors> = {
+  light: {
+    overdue: { deep: "#a8201a", wash: "#f9dfdb" },
+    today: { deep: "#96520a", wash: "#fcebd4" },
+    done: { deep: "#1f7a58", wash: "#e2f2e9" },
+    plan: { deep: "#2c3a33", wash: "#eaf0ec" },
+    zeroWash: "#eef2ef",
+    track: "#e7ece8",
+    barToday: "#b8630c",
+  },
+  dark: {
+    overdue: { deep: "#ff9d94", wash: "#3d2320" },
+    today: { deep: "#ffb870", wash: "#3b2c1b" },
+    done: { deep: "#78d1a5", wash: "#1d3b30" },
+    plan: { deep: "#dbe5df", wash: "#252e29" },
+    zeroWash: "#232b27",
+    track: "#2c3631",
+    barToday: "#ffb870",
+  },
+};
+
+/** Writes the four tones, the zero wash, the track and the bar's today segment onto the strip. */
+export function applyOverviewColors(el: HTMLElement, dark: boolean): void {
+  const colors = dark ? OVERVIEW_COLORS.dark : OVERVIEW_COLORS.light;
+  const set = (name: string, value: string): void => el.style.setProperty(name, value);
+  for (const key of ORDER) {
+    set(`--ov-${key}`, colors[key].deep);
+    set(`--ov-${key}-wash`, colors[key].wash);
+  }
+  set("--ov-zero-wash", colors.zeroWash);
+  set("--ov-track", colors.track);
+  set("--ov-bar-today", colors.barToday);
+}
 
 /** The root every style shares: a container for `cqw` sizing, marked with the style and the density. */
-export function root(s: Summary, c: Copy, style: StyleName, wide: boolean): HTMLElement {
+export function root(
+  s: Summary,
+  c: Copy,
+  style: StyleName,
+  wide: boolean,
+  dark: boolean,
+): HTMLElement {
   const largest = Math.max(s.overdue, s.today, s.doneToday, s.plan);
   const el = h("div", `nv nv-${style}${wide ? " is-wide" : ""}${largest >= TIGHT_FROM ? " is-tight" : ""}`);
   el.setAttribute("role", "group");
   el.setAttribute("aria-label", c.region);
+  applyOverviewColors(el, dark);
   return el;
 }
 

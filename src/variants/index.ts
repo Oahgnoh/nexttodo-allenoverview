@@ -3,17 +3,23 @@
 import type { Style } from "../prefs";
 import type { Copy } from "../strings";
 import type { Summary } from "../summary";
-import { renderHeadline } from "./headline";
-import { renderLedger } from "./ledger";
-import { renderLine } from "./line";
+import { renderMasthead } from "./masthead";
+import { renderRing } from "./ring";
+import { renderTiles } from "./tiles";
 
-export function renderStyle(style: Style, s: Summary, c: Copy, wide: boolean): HTMLElement {
+export function renderStyle(
+  style: Style,
+  s: Summary,
+  c: Copy,
+  wide: boolean,
+  dark: boolean,
+): HTMLElement {
   switch (style) {
-    case "headline":
-      return renderHeadline(s, c, wide);
-    case "line":
-      return renderLine(s, c, wide);
+    case "ring":
+      return renderRing(s, c, wide, dark);
+    case "masthead":
+      return renderMasthead(s, c, wide, dark);
     default:
-      return renderLedger(s, c, wide);
+      return renderTiles(s, c, wide, dark);
   }
 }

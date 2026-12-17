@@ -13,13 +13,13 @@ import {
 
 export type { Mode, PaletteId };
 
-export type Style = "ledger" | "headline" | "line";
+export type Style = "tiles" | "ring" | "masthead";
 
 /** In the order the settings page offers them. */
-export const STYLES: readonly Style[] = ["ledger", "headline", "line"];
+export const STYLES: readonly Style[] = ["tiles", "ring", "masthead"];
 
-/** The strip shown until the user picks another: the refined ledger (A). */
-export const DEFAULT_STYLE: Style = "ledger";
+/** The strip shown until the user picks another: the tinted tiles (A). */
+export const DEFAULT_STYLE: Style = "tiles";
 
 export interface Prefs {
   style: Style;
@@ -46,7 +46,8 @@ const KEYS: Record<keyof Prefs, string> = {
   palette: "heatPalette",
 };
 
-/** A value read back from storage, or anything else, narrowed to a style we know. */
+/** A value read back from storage, or anything else, narrowed to a style we know. Values kept by
+ * versions before 1.6 (`ledger` / `headline` / `line`) fall back to the default. */
 export function asStyle(value: unknown): Style {
   return STYLES.includes(value as Style) ? (value as Style) : DEFAULT_STYLE;
 }
