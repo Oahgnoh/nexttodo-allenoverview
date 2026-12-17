@@ -1,10 +1,10 @@
-# Next overview
+# Overview widgets
 
 Two cards at the top of **Next**: an **overview strip** and a **completion heatmap**, each of which can be switched off. Read-only, with no page of its own.
 
 [中文](README.md)
 
-![Next overview](docs/hero.png)
+![Overview widgets](docs/hero.png)
 
 ## What you get
 
@@ -62,7 +62,7 @@ Updates are checked automatically; you can also download `plugin.zip` from [Rele
 
 ## Versions
 
-Currently **v1.6.1**; see [Releases](https://github.com/Oahgnoh/nexttodo-next-allenoverview/releases) for the full history.
+Currently **v1.6.2**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases) for the full history.
 
 ## Development
 
@@ -72,4 +72,4 @@ npm run build          # type-check and build dist/plugin.zip
 npm run check -- --strict
 ```
 
-Source lives in `src/`, styles in `src/styles/`, and the Chinese and English copy in `src/strings.ts`, `src/heat-text.ts` and `src/settings-text.ts`. To ship a version, bump `plugin.json` and `package.json` together, tag `vX.Y.Z` with the same name and push — GitHub Actions builds and publishes the Release.
+Source lives in `src/`, styles in `src/styles/`, and the Chinese and English copy in `src/strings.ts`, `src/heat-text.ts` and `src/settings-text.ts`. The plain-text introduction shown in NextTodo's plugin details lives in `intro/`; `scripts/pack-intro.mjs` puts it in the package at build time, so this page's pictures are never shipped. To ship a version, bump `plugin.json` and `package.json` together, tag `vX.Y.Z` with the same name and push — GitHub Actions builds and publishes the Release.

@@ -1,10 +1,10 @@
-# 接下来概览
+# 概览组件
 
 在“接下来”顶部显示两张卡片：**概览数字条** 和 **完成热力图**，可以分别开关。只读事项，没有独立页面。
 
 [English](README.en.md)
 
-![接下来概览](docs/hero.png)
+![概览组件](docs/hero.png)
 
 ## 功能一览
 
@@ -62,7 +62,7 @@ https://github.com/Oahgnoh/nexttodo-allenoverview
 
 ## 版本
 
-当前 **v1.6.1**，更新记录见 [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases)。
+当前 **v1.6.2**，更新记录见 [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases)。
 
 ## 开发
 
@@ -72,4 +72,4 @@ npm run build          # 类型检查并打出 dist/plugin.zip
 npm run check -- --strict
 ```
 
-源码在 `src/`，样式在 `src/styles/`，中英文文案在 `src/strings.ts`、`src/heat-text.ts` 和 `src/settings-text.ts`。发版时同步升级 `plugin.json` 与 `package.json` 的版本号，打同名标签 `vX.Y.Z` 并推送，GitHub Actions 会自动构建并创建 Release。
+源码在 `src/`，样式在 `src/styles/`，中英文文案在 `src/strings.ts`、`src/heat-text.ts` 和 `src/settings-text.ts`。插件详情页显示的纯文字介绍在 `intro/`，构建时由 `scripts/pack-intro.mjs` 替换进插件包，本页的样式图不会打进插件。发版时同步升级 `plugin.json` 与 `package.json` 的版本号，打同名标签 `vX.Y.Z` 并推送，GitHub Actions 会自动构建并创建 Release。

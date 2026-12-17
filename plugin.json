@@ -1,17 +1,17 @@
 {
   "name": {
-    "zh": "接下来概览",
-    "en": "Next overview"
+    "zh": "概览组件",
+    "en": "Overview widgets"
   },
   "description": {
-    "zh": "在“接下来”顶部显示概览数字条与完成热力图两张可分别开关的卡片",
-    "en": "Two switchable cards at the top of Next: an overview strip and a completion heatmap"
+    "zh": "“接下来”顶部的两张只读卡片：概览数字条与完成热力图，可分别开关",
+    "en": "Two read-only, switchable cards at the top of Next: an overview strip and a completion heatmap"
   },
   "author": {
     "name": "Oahgnoh",
     "url": "https://github.com/Oahgnoh"
   },
-  "version": "1.6.1",
+  "version": "1.6.2",
   "api": "1.0",
   "license": "MIT",
   "categories": [

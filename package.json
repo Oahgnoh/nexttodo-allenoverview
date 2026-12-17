@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "nexttodo-plugin dev",
-    "build": "tsc && nexttodo-plugin build",
+    "build": "tsc && nexttodo-plugin build && node scripts/pack-intro.mjs",
     "check": "nexttodo-plugin check"
   },
   "devDependencies": {
@@ -12,5 +12,5 @@
     "typescript": "^6.0.3",
     "vite": "^8.3.5"
   },
-  "version": "1.6.1"
+  "version": "1.6.2"
 }
