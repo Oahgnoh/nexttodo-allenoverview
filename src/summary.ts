@@ -39,9 +39,14 @@ function rootOf(folderId: string | null, parents: Map<string, string | null>): s
   return at;
 }
 
-/** Summarises the tasks that are the user's, as Next and Completed count them: own folders, and shared
- * folders the user can change and is free to do (or is assigned), without hidden plugin folders. */
-export function summarize(data: Data, today: string = dayOf(new Date())): Summary {
+export type Task = Data["tasks"][number];
+
+/** Tells whether a task is the user's own, as Next and Completed count them: own folders, and
+ * shared folders the user can change and is free to do (or is assigned), without hidden plugin
+ * folders. */
+export type Mine = (task: Task) => boolean;
+
+export function mineOf(data: Data): Mine {
   // Lists a host of another version might leave out are read as empty rather than failing the page.
   const me = data.user?.id ?? "";
   const folders = data.folders ?? [];
@@ -49,7 +54,7 @@ export function summarize(data: Data, today: string = dayOf(new Date())): Summar
   const byId = new Map(folders.map((f) => [f.id, f] as const));
   const shares = new Map((data.shares ?? []).map((s) => [s.folder_id, s] as const));
 
-  const mine = (task: Data["tasks"][number]): boolean => {
+  return (task: Task): boolean => {
     if (task.folder_id === null) return true;
     const folder = byId.get(task.folder_id);
     if (!folder) return true;
@@ -66,6 +71,11 @@ export function summarize(data: Data, today: string = dayOf(new Date())): Summar
     const assignees = task.assignees ?? [];
     return assignees.length === 0 || assignees.includes(me);
   };
+}
+
+/** Summarises the tasks that are the user's, as Next and Completed count them. */
+export function summarize(data: Data, today: string = dayOf(new Date())): Summary {
+  const mine = mineOf(data);
 
   let todayCount = 0;
   let planned = 0;

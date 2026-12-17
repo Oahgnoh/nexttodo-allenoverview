@@ -4,14 +4,14 @@
     "en": "Next overview"
   },
   "description": {
-    "zh": "在“接下来”顶部用一条可换样式的数字条汇总今日、计划、已逾期和已完成的事项数",
-    "en": "A switchable overview strip at the top of Next with today, planned, overdue and completed totals"
+    "zh": "在“接下来”顶部显示概览数字条与完成热力图两张可分别开关的卡片",
+    "en": "Two switchable cards at the top of Next: an overview strip and a completion heatmap"
   },
   "author": {
     "name": "Oahgnoh",
     "url": "https://github.com/Oahgnoh"
   },
-  "version": "1.2.1",
+  "version": "1.3.0",
   "api": "1.0",
   "license": "MIT",
   "categories": [

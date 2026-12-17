@@ -1,0 +1,315 @@
+/* The completion heatmap card. Like the overview strip it is drawn from NextTodo's public theme
+   tokens (surface, corner, edge, margin, type), so it lines up with the list under it in every
+   theme. Width adaptation is all container queries on .hm-host: the same markup fits a phone
+   panel, a wide panel and the settings preview without measuring anything in script. */
+
+/* ---------- The card ---------- */
+
+.hm-host {
+  /* The card measures itself, not the window: the queries below follow the panel's own width. */
+  container-type: inline-size;
+  margin-inline: var(--nt-card-margin, 0px);
+  min-width: 0;
+}
+
+.hm {
+  --hm-gap: 1px;
+  --hm-radius: 1.5px;
+  --hm-gutter: 0px;
+  --hm-plot-gap: 0px;
+  --hm-pad: 12px 16px 11px;
+  --hm-month-size: 10px;
+  --hm-foot-size: 11px;
+  --hm-legend: 7px;
+  --hm-0: var(--nt-surface-high);
+  display: block;
+  min-width: 0;
+  padding: var(--hm-pad);
+  border-radius: var(--nt-radius, 14px);
+  background: var(--nt-group);
+  box-shadow: var(--nt-card-edge, none);
+  -webkit-backdrop-filter: var(--nt-card-backdrop, none);
+  backdrop-filter: var(--nt-card-backdrop, none);
+  color: var(--nt-text);
+  font-family: var(--nt-font);
+  font-size: var(--nt-font-size, 16px);
+  line-height: var(--nt-line-height, 1.4);
+  text-align: left;
+  cursor: default;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hm *,
+.hm *::before,
+.hm *::after {
+  box-sizing: border-box;
+}
+
+@container (min-width: 480px) {
+  .hm {
+    --hm-gap: 2px;
+    --hm-radius: 2px;
+    --hm-gutter: 15px;
+    --hm-plot-gap: 8px;
+    --hm-pad: 14px 16px 12px;
+    --hm-foot-size: 11.5px;
+    --hm-legend: 8px;
+  }
+  .hm-days {
+    display: grid;
+  }
+}
+
+@container (min-width: 680px) {
+  .hm {
+    --hm-gap: 3px;
+    --hm-radius: 2.5px;
+    --hm-gutter: 18px;
+    --hm-plot-gap: 10px;
+    --hm-pad: 15px 20px 13px;
+    --hm-month-size: 11px;
+    --hm-foot-size: 12px;
+    --hm-legend: 9px;
+  }
+  .hm-days {
+    font-size: 10px;
+  }
+}
+
+.hm-plot {
+  display: grid;
+  grid-template-columns: var(--hm-gutter) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--hm-plot-gap);
+}
+
+.hm-months {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  gap: var(--hm-gap);
+  height: 14px;
+  margin-bottom: 4px;
+  font-size: var(--hm-month-size);
+  line-height: 14px;
+  color: var(--nt-text-variant);
+}
+
+.hm-mcol {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.hm-mcol span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* A phone panel is about 361 px wide: every other month label steps aside so the rest keep their
+   distance. From the wider layout on all twelve show. */
+@container (max-width: 420px) {
+  .hm-mcol .is-alt {
+    display: none;
+  }
+}
+
+.hm-days {
+  grid-column: 1;
+  grid-row: 2;
+  display: none;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: var(--hm-gap);
+  font-size: 9.5px;
+  line-height: 1;
+  color: var(--nt-text-variant);
+}
+
+.hm-days span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 3px;
+}
+
+.hm-weeks {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--hm-gap);
+}
+
+.hm-week {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hm-gap);
+}
+
+.hm-cell {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: var(--hm-radius);
+  background: var(--hm-0);
+}
+
+.hm-cell[data-level="1"] { background: var(--p1); }
+.hm-cell[data-level="2"] { background: var(--p2); }
+.hm-cell[data-level="3"] { background: var(--p3); }
+.hm-cell[data-level="4"] { background: var(--p4); }
+
+.hm-cell.is-future {
+  opacity: 0.42;
+}
+
+.hm-cell.is-out {
+  visibility: hidden;
+}
+
+.hm-cell:hover {
+  outline: 1px solid var(--nt-text);
+  outline-offset: 0;
+}
+
+@container (min-width: 680px) {
+  .hm-cell.is-today {
+    outline: 1px solid var(--nt-text);
+    outline-offset: 1px;
+  }
+}
+
+/* ---------- Footer: stats + legend ---------- */
+
+.hm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 10px;
+  margin-top: 8px;
+  font-size: var(--hm-foot-size);
+  line-height: 1.4;
+  color: var(--nt-text-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.hm-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.hm-sep {
+  opacity: 0.55;
+}
+
+.hm-year,
+.hm-year-static {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--nt-text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The year is a plain text button in the footer, not NextTodo's filled pill: reset what the frame
+   gives every button, then style it as the footer's own. */
+.hm-year {
+  min-height: 0;
+  margin: 0;
+  padding: 0 3px 0 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--nt-text);
+  font: inherit;
+  font-weight: 650;
+  line-height: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hm-year svg {
+  width: 1.1em;
+  height: 1.1em;
+  opacity: 0.7;
+}
+
+.hm-year:hover {
+  background: var(--nt-surface-high);
+}
+
+.hm-year:focus-visible {
+  outline: 2px solid var(--nt-primary);
+  outline-offset: 1px;
+}
+
+.hm-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.92em;
+}
+
+.hm-legend span:first-child {
+  margin-right: 1px;
+}
+
+.hm-legend span:last-child {
+  margin-left: 1px;
+}
+
+.hm-legend i {
+  width: var(--hm-legend);
+  height: var(--hm-legend);
+  border-radius: calc(var(--hm-legend) * 0.24);
+  background: var(--hm-0);
+}
+
+.hm-legend i[data-level="1"] { background: var(--p1); }
+.hm-legend i[data-level="2"] { background: var(--p2); }
+.hm-legend i[data-level="3"] { background: var(--p3); }
+.hm-legend i[data-level="4"] { background: var(--p4); }
+
+/* ---------- Tooltip ---------- */
+
+/* Fixed inside the panel's frame; the card is at the top of it, so cells near the top open the
+   tooltip below instead (`.is-below`). Colours invert with the theme: dark on light, light on dark. */
+.hm-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--nt-text);
+  color: var(--nt-group);
+  font-family: var(--nt-font);
+  font-size: 11.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 9px));
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--nt-text) 45%, transparent);
+  transition: opacity 0.12s;
+}
+
+.hm-tip.is-below {
+  transform: translate(-50%, 9px);
+}
+
+.hm-tip.is-on {
+  opacity: 1;
+}

@@ -1,15 +1,38 @@
-// Settings page: one choice — which of the three overview styles sits at the top of Next — kept
-// in nt.storage under "style", with a live preview drawn from the user's own tasks.
+// Settings page: which of the two cards show at the top of Next, the overview strip's style and
+// the heatmap's layout and colour, all kept in nt.storage and previewed live from the user's own
+// tasks.
 import "./styles/base.css";
 import "./styles/overview.css";
+import "./styles/heatmap.css";
 import "./settings.css";
-import { asStyle, readStyle, STYLES, writeStyle, type Style } from "./prefs";
+import { h } from "./dom";
+import {
+  applyPalette,
+  completionCounts,
+  MODES,
+  PALETTES,
+  yearsOf,
+  type Mode,
+  type PaletteId,
+} from "./heat";
+import { bindHeatTooltip, renderHeatmap } from "./heatmap";
+import {
+  asMode,
+  asStyle,
+  DEFAULT_PREFS,
+  readPrefs,
+  STYLES,
+  writePref,
+  type Prefs,
+  type Style,
+} from "./prefs";
+import { settingsText, type SettingsText } from "./settings-text";
 import { dayOf, summarize, type Summary } from "./summary";
-import { copy, styleText } from "./strings";
+import { copy } from "./strings";
 import { renderStyle } from "./variants";
 import { within } from "./within";
 
-/** Preview width from which the wide layout (captions, roomier cells) is drawn. */
+/** Preview width from which the overview's wide layout (captions, roomier cells) is drawn. */
 const WIDE_AT = 700;
 
 /** How long the host gets to answer `nt.data()` before the preview falls back to the empty state. */
@@ -17,77 +40,291 @@ const ANSWER_MS = 10000;
 
 const EMPTY: Summary = { today: 0, planned: 0, overdue: 0, done: 0, total: 0, rate: 0, pct: 0, doneToday: 0 };
 
-const section = document.querySelector<HTMLElement>("#section")!;
-const row = document.querySelector<HTMLElement>("#row")!;
-const hint = document.querySelector<HTMLElement>("#hint")!;
+const main = document.querySelector<HTMLElement>("main")!;
+const cardsHeading = document.querySelector<HTMLElement>("#cards-heading")!;
+const cards = document.querySelector<HTMLElement>("#cards")!;
+const cardsHint = document.querySelector<HTMLElement>("#cards-hint")!;
+const overviewHeading = document.querySelector<HTMLElement>("#overview-heading")!;
+const styleRow = document.querySelector<HTMLElement>("#style-row")!;
+const styleHint = document.querySelector<HTMLElement>("#style-hint")!;
+const heatHeading = document.querySelector<HTMLElement>("#heat-heading")!;
+const modeRow = document.querySelector<HTMLElement>("#mode-row")!;
+const paletteRow = document.querySelector<HTMLElement>("#palette-row")!;
+const modeHint = document.querySelector<HTMLElement>("#mode-hint")!;
+const paletteHint = document.querySelector<HTMLElement>("#palette-hint")!;
 const previewHeading = document.querySelector<HTMLElement>("#preview-heading")!;
 const preview = document.querySelector<HTMLElement>("#preview")!;
 const note = document.querySelector<HTMLElement>("#note")!;
 
-let style: Style = "ledger";
+let prefs: Prefs = { ...DEFAULT_PREFS };
 let summary: Summary = EMPTY;
-let seg: (HTMLElement & { value: string }) | null = null;
+let counts: Map<string, number> = new Map();
+let countsKey = "";
+let years: number[] = [new Date().getFullYear()];
+let today = dayOf(new Date());
+let year = new Date().getFullYear();
+let styleSeg: (HTMLElement & { value: string }) | null = null;
+let modeSeg: (HTMLElement & { value: string }) | null = null;
+let overviewSwitch: (HTMLElement & { checked: boolean }) | null = null;
+let heatSwitch: (HTMLElement & { checked: boolean }) | null = null;
+let paletteSub: HTMLElement | null = null;
+let swatches: HTMLElement | null = null;
 let drawnKey = "";
 // Read at once: the first draw then already has the right layout, without waiting for the observer.
 let wide = preview.clientWidth >= WIDE_AT;
 
-function drawPreview() {
-  const lang = nt.context.language;
-  const c = copy(lang);
-  const key = `${style}|${c.lang}|${wide}|${summary.today},${summary.planned},${summary.overdue},${summary.done},${summary.doneToday},${summary.pct}`;
-  if (key === drawnKey) return;
-  drawnKey = key;
-  preview.replaceChildren(renderStyle(style, summary, c, wide));
+/** A stable signature of the daily counts, so a data event that changed nothing redraws nothing. */
+function signature(map: Map<string, number>): string {
+  const parts: string[] = [];
+  for (const [day, n] of map) if (n > 0) parts.push(`${day}:${n}`);
+  parts.sort();
+  return parts.join(",");
 }
 
-function drawHint() {
-  hint.textContent = styleText(nt.context.language).hints[style];
+function paletteName(id: PaletteId, lang: "zh" | "en"): string {
+  const found = PALETTES.find((p) => p.id === id);
+  return found ? (lang === "zh" ? found.zh : found.en) : id;
+}
+
+/** The year is picked from NextTodo's own menu under the year button. */
+async function pickYear(anchor: HTMLElement): Promise<number | null> {
+  try {
+    if (!nt.ui?.choose) return null;
+    const chosen = await nt.ui.choose(
+      years.map((y) => ({ value: String(y), label: String(y) })),
+      { at: anchor, value: String(year) },
+    );
+    if (chosen === null) return null;
+    const value = Number(chosen);
+    return Number.isFinite(value) ? value : null;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+function drawPreview() {
+  const lang = nt.context.language;
+  const dark = nt.context.theme?.dark === true;
+  const key = [
+    prefs.showOverview,
+    prefs.showHeatmap,
+    prefs.style,
+    prefs.mode,
+    prefs.palette,
+    year,
+    lang,
+    dark,
+    wide,
+    today,
+    summary.today,
+    summary.planned,
+    summary.overdue,
+    summary.done,
+    summary.doneToday,
+    summary.pct,
+    countsKey,
+    years.join(","),
+  ].join("|");
+  if (key === drawnKey) return;
+  drawnKey = key;
+
+  const cardsToShow: HTMLElement[] = [];
+  if (prefs.showOverview) cardsToShow.push(renderStyle(prefs.style, summary, copy(lang), wide));
+  if (prefs.showHeatmap) {
+    cardsToShow.push(
+      renderHeatmap({
+        mode: prefs.mode,
+        year,
+        palette: prefs.palette,
+        counts,
+        today,
+        lang,
+        dark,
+        years,
+        onPickYear: pickYear,
+        onYear: (next) => {
+          year = next;
+          drawPreview();
+        },
+      }),
+    );
+  }
+  if (cardsToShow.length === 0) {
+    preview.replaceChildren(h("p", "preview-empty", settingsText(lang).previewEmpty));
+  } else {
+    preview.replaceChildren(h("div", "preview-stack", ...cardsToShow));
+  }
+}
+
+function drawHints() {
+  const t = settingsText(nt.context.language);
+  styleHint.textContent = t.styleHints[prefs.style];
+  modeHint.textContent = t.modeHints[prefs.mode];
+  paletteHint.textContent = t.paletteHints[prefs.palette];
+  if (paletteSub) paletteSub.textContent = paletteName(prefs.palette, nt.context.language);
+}
+
+function syncSwatches() {
+  if (!swatches) return;
+  for (const btn of swatches.querySelectorAll<HTMLButtonElement>(".swatch")) {
+    const on = btn.dataset.pal === prefs.palette;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-pressed", String(on));
+  }
+}
+
+function syncControls() {
+  if (styleSeg && styleSeg.value !== prefs.style) styleSeg.value = prefs.style;
+  if (modeSeg && modeSeg.value !== prefs.mode) modeSeg.value = prefs.mode;
+  if (overviewSwitch) overviewSwitch.checked = prefs.showOverview;
+  if (heatSwitch) heatSwitch.checked = prefs.showHeatmap;
+  syncSwatches();
+  drawHints();
 }
 
 /** Keeps the choice; a write that fails (offline, too many writes) leaves the page as it is.
  * Writes go one after another, so a quick second click can't be overtaken by the first write. */
 let saving: Promise<void> = Promise.resolve();
-function save() {
-  const chosen = style;
-  saving = saving.then(() => writeStyle(chosen)).catch(console.error);
+function save<K extends keyof Prefs>(key: K, value: Prefs[K]) {
+  saving = saving.then(() => writePref(key, value)).catch(console.error);
 }
 
-/** The heading, the row with the segmented control and the preview's captions, in the UI language. */
+function subSpan(text: string): HTMLElement {
+  const sub = document.createElement("span");
+  sub.slot = "sub";
+  sub.textContent = text;
+  return sub;
+}
+
+function switchRow(
+  name: string,
+  sub: string,
+  on: boolean,
+  onToggle: (on: boolean) => void,
+): { row: HTMLElement; toggle: HTMLElement & { checked: boolean } } {
+  const row = document.createElement("nt-row");
+  row.append(document.createTextNode(name), subSpan(sub));
+  const toggle = document.createElement("nt-switch") as HTMLElement & { checked: boolean };
+  toggle.setAttribute("slot", "end");
+  toggle.setAttribute("aria-label", name);
+  toggle.checked = on;
+  toggle.addEventListener("change", () => onToggle(toggle.checked));
+  row.append(toggle);
+  return { row, toggle };
+}
+
+function segmented(
+  label: string,
+  values: readonly string[],
+  names: Record<string, string>,
+  current: string,
+  onChange: (value: string) => void,
+): HTMLElement & { value: string } {
+  const control = document.createElement("nt-segmented") as HTMLElement & { value: string };
+  control.setAttribute("slot", "end");
+  control.setAttribute("aria-label", label);
+  for (const id of values) {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = names[id];
+    control.append(option);
+  }
+  control.value = current;
+  control.addEventListener("change", () => onChange(control.value));
+  return control;
+}
+
+/** Every heading, row and caption, in the UI language. Built again when the language or theme changes. */
 function drawControls() {
-  const t = styleText(nt.context.language);
-  section.textContent = t.section;
+  const lang = nt.context.language;
+  const dark = nt.context.theme?.dark === true;
+  const t: SettingsText = settingsText(lang);
+  main.dataset.scheme = dark ? "dark" : "light";
+
+  cardsHeading.textContent = t.cardsSection;
+  cardsHint.textContent = t.cardsHint;
+  overviewHeading.textContent = t.overviewSection;
+  heatHeading.textContent = t.heatSection;
   previewHeading.textContent = t.preview;
   note.textContent = t.previewNote;
 
-  const label = document.createTextNode(t.row);
-  const sub = document.createElement("span");
-  sub.slot = "sub";
-  sub.textContent = t.rowSub;
-
-  const control = document.createElement("nt-segmented") as HTMLElement & { value: string };
-  control.setAttribute("slot", "end");
-  control.setAttribute("aria-label", t.row);
-  for (const id of STYLES) {
-    const option = document.createElement("option");
-    option.value = id;
-    option.textContent = t.names[id];
-    control.append(option);
-  }
-  control.value = style;
-  control.addEventListener("change", () => {
-    const next = asStyle(control.value);
-    if (next === style) return;
-    style = next;
-    drawHint();
+  // The two cards, each with its own switch.
+  const overview = switchRow(t.cards.overview.name, t.cards.overview.sub, prefs.showOverview, (on) => {
+    if (on === prefs.showOverview) return;
+    prefs = { ...prefs, showOverview: on };
     drawPreview();
-    save();
+    save("showOverview", on);
   });
-  seg = control;
-  row.replaceChildren(label, sub, control);
-  drawHint();
+  const heat = switchRow(t.cards.heat.name, t.cards.heat.sub, prefs.showHeatmap, (on) => {
+    if (on === prefs.showHeatmap) return;
+    prefs = { ...prefs, showHeatmap: on };
+    drawPreview();
+    save("showHeatmap", on);
+  });
+  overviewSwitch = overview.toggle;
+  heatSwitch = heat.toggle;
+  cards.replaceChildren(overview.row, heat.row);
+
+  // Overview style.
+  const styleControl = segmented(t.styleRow, STYLES, t.styleNames, prefs.style, (value) => {
+    const next: Style = asStyle(value);
+    if (next === prefs.style) return;
+    prefs = { ...prefs, style: next };
+    drawHints();
+    drawPreview();
+    save("style", next);
+  });
+  styleSeg = styleControl;
+  styleRow.replaceChildren(document.createTextNode(t.styleRow), subSpan(t.styleSub), styleControl);
+
+  // Heatmap layout.
+  const modeControl = segmented(t.modeRow, MODES, t.modeNames, prefs.mode, (value) => {
+    const next: Mode = asMode(value);
+    if (next === prefs.mode) return;
+    prefs = { ...prefs, mode: next };
+    drawHints();
+    drawPreview();
+    save("mode", next);
+  });
+  modeSeg = modeControl;
+  modeRow.replaceChildren(document.createTextNode(t.modeRow), subSpan(t.modeSub[prefs.mode]), modeControl);
+
+  // Heatmap colour: one swatch per palette, the four steps of each as one strip.
+  const paletteLabel = document.createTextNode(t.paletteRow);
+  const paletteSubEl = subSpan(t.paletteNames[prefs.palette]);
+  paletteSub = paletteSubEl;
+  const sw = h("div", "swatches");
+  sw.setAttribute("slot", "end");
+  sw.setAttribute("role", "group");
+  sw.setAttribute("aria-label", t.paletteRow);
+  for (const p of PALETTES) {
+    const name = paletteName(p.id, lang);
+    const btn = h("button", "swatch");
+    btn.type = "button";
+    btn.dataset.pal = p.id;
+    applyPalette(btn, p.id, dark);
+    btn.setAttribute("aria-label", name);
+    btn.setAttribute("aria-pressed", String(p.id === prefs.palette));
+    btn.title = name;
+    if (p.id === prefs.palette) btn.classList.add("is-on");
+    btn.addEventListener("click", () => {
+      if (prefs.palette === p.id) return;
+      prefs = { ...prefs, palette: p.id };
+      syncSwatches();
+      drawHints();
+      drawPreview();
+      save("palette", p.id);
+    });
+    sw.append(btn);
+  }
+  swatches = sw;
+  paletteRow.replaceChildren(paletteLabel, paletteSubEl, sw);
+
+  drawHints();
 }
 
-/** The style kept for this user, and the numbers for the preview; only the latest answer counts. */
+/** The choices kept for this user, and the numbers for the preview; only the latest answer counts. */
 let latest = 0;
 async function load() {
   const ticket = ++latest;
@@ -95,24 +332,30 @@ async function load() {
     const [data, kept] = await Promise.all([
       within(nt.data(), ANSWER_MS).catch((error: unknown) => {
         const code = (error as { code?: string }).code;
-        // Without read (or a host that does not answer) there are no numbers to preview; the choice still works.
+        // Without read (or a host that does not answer) there are no numbers to preview; the choices still work.
         if (code !== "forbidden" && code !== "timeout") console.error(error);
         return null;
       }),
-      readStyle(),
+      readPrefs(),
     ]);
     if (ticket !== latest) return;
-    style = kept;
-    if (seg && seg.value !== style) seg.value = style;
-    summary = data ? summarize(data, dayOf(new Date())) : EMPTY;
+    prefs = kept;
+    if (data) {
+      today = dayOf(new Date());
+      summary = summarize(data, today);
+      counts = completionCounts(data);
+      countsKey = signature(counts);
+      years = yearsOf(counts, today);
+      if (!years.includes(year)) year = Number(today.slice(0, 4));
+    }
   } catch (error) {
     if (ticket !== latest) return;
-    // Unexpected data or a broken host call must not fail the whole settings page: keep the choice,
+    // Unexpected data or a broken host call must not fail the whole settings page: keep the choices,
     // show the empty preview.
     console.error(error);
     summary = EMPTY;
   }
-  drawHint();
+  syncControls();
   drawPreview();
 }
 
@@ -132,6 +375,7 @@ new ResizeObserver(() => {
   requestAnimationFrame(drawPreview);
 }).observe(preview);
 
+bindHeatTooltip();
 drawControls();
 // The empty state shows at once, before the host has answered with the tasks.
 drawPreview();

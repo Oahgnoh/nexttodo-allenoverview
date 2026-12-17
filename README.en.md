@@ -1,10 +1,16 @@
 # Next overview
 
-A strip at the top of Next showing today, planned (not done), overdue and done. It comes in three styles — Ledger, Headline and One line — chosen in the plugin's settings page (Ledger by default). No page of its own; read-only.
+Two cards at the top of Next, each of which can be switched off: an **overview strip** with today, planned (not done), overdue and done in one of three styles, and a **completion heatmap** of what was finished day by day, in one of two layouts and six palettes. No page of its own; read-only.
 
 [中文](README.md)
 
-## Three styles
+## The two cards
+
+- **Overview strip** (on by default): today, planned, overdue and done, in Ledger, Headline or One line, picked in the settings page (Ledger by default).
+- **Completion heatmap** (on by default): every day's finished tasks as a year calendar, rolling year or calendar year, in Pine, Amber, Lake, Iris, Rose or Graphite.
+- The cards stack 10 px apart and are switched on and off separately under “Cards” in the settings page; with both off the plugin shows nothing at the top of Next. With both on, the panel is about 212 px tall on a phone (361 px wide) and 265 px on a wide panel (702 px wide).
+
+## Three overview styles
 
 All three order the columns as **Overdue → Today → Planned → Done**, the same order as the list's groups below, and share one **honest composition bar** along the bottom: done (green), overdue (red), today (warm) and the rest of planned (grey). Each segment's width is its count ÷ all tasks, so the four add up to 100%, and the completion rate sits at its right (phones show `60%`, wide panels “60% complete”, nothing to finish shows “—” rather than 0%).
 
@@ -18,15 +24,29 @@ Shared details:
 - **Narrow / wide**: decided by the strip's own width of 700 px, not the window's. Narrow keeps dots, labels, numerals, the bar and the rate; wide adds a caption to each column (Done reads “30 total”) and roomier padding.
 - **Large numbers**: from 1,000 up, narrow panels drop the unit and step the numerals down; from 10,000 up the strip shows a short form (1.3万 / 12.8K) while the exact count stays in the spoken label and tooltip. Labels, captions and units are in `em` so they follow the text size; the big numerals size against the strip's own width (`cqw`).
 - **Colour**: today `--nt-warn`, overdue `--nt-error`, done `--nt-success`, planned outline grey; a zero column steps back to secondary colour, overdue numerals stay red. Everything comes from `--nt-*` theme variables, following theme, light/dark, accent and language (Chinese / English).
-- **No polling**: it redraws on `data` and `context`, works out “today” again after midnight, and catches up — and re-reads the style — when the panel becomes visible or the window gains focus. Only the latest fetch counts, and nothing is redrawn when the numbers and style have not changed.
+- **No polling**: it redraws on `data` and `context`, works out “today” again after midnight, and catches up — and re-reads the settings — when the panel becomes visible or the window gains focus. Only the latest fetch counts, and nothing is redrawn when the numbers and style have not changed.
+
+## Completion heatmap
+
+- **Rolling year (default)**: 53 columns ending with the week of today (53 weeks × 7 days, Monday on top); always the last 12 months, no gaps; the footer reads “12 months · total · N-day streak” (the streak shows from 2 days on; if today is not done yet it counts back from yesterday, so it does not reset in the morning).
+- **Calendar year**: 1 January – 31 December of the chosen year, aligned to Monday weeks (52–53 columns); days after today stay as faint placeholders at 42% opacity; the footer reads “2026 ⌄ · active days · total”. When earlier years have completions the year is a button that opens NextTodo's own menu (`nt.ui.choose`); otherwise it is plain text.
+- **Six palettes**: Pine (default, matches NextTodo's own green), Amber (the reference colour), Lake, Iris, Rose and Graphite; four steps each plus a neutral empty square (`--nt-surface-high`), with a light and a dark set switched by `nt.context.theme.dark`. The palette values are content, kept in script and written to the card as inline `--p1`…`--p4`; the stylesheet itself uses only `--nt-*` theme variables.
+- **Intensity**: fixed buckets 0 / 1 / 2–3 / 4–5 / 6+, stable from day to day — one task shows in a quiet week, six or more reach the deepest step in a busy one; the legend reads “Less ▫▫▫▫▫ More”.
+- **Layout**: the whole card is one container query container (`.hm-host`): on a phone panel (~361 px) cells are about 5 px with 1 px gaps, weekday labels hide and every other month label steps aside; from 480 px gaps are 2 px and Mon / Wed / Fri show; from 680 px cells are 9–10 px with 3 px gaps, all twelve month labels show and today gets a thin ring. The 53 columns always fill the width evenly, with no horizontal scrolling.
+- **Interaction**: hovering or tapping a cell shows “12月17日 周四 · 完成 4 项” (date and count); near the top of the panel the tooltip flips below the cell so the frame never cuts it off. For screen readers the whole plot is one `role="img"` with a summary; the 365 cells stay out of the tab order.
+- **Height**: about 107 px on a 361 px phone panel (212 px with the 95 px strip), about 152 px on a 702 px wide panel (265 px with the 103 px strip) and about 160 px at 760 px.
+- **Empty state**: with nothing done the full grid still draws in the empty colour and the footer shows 0; before data arrives an empty grid draws first, so the height does not jump.
 
 ## Settings
 
 `plugin.json` declares `settings: "settings.html"`, reachable from Settings → Plugins → Next overview, and from the Settings action beside the plugin page's title.
 
-- One choice: **Style**, a NextTodo `<nt-segmented>` for Ledger / Headline / One line, a one-line hint for the chosen style and a live preview drawn from the user's own tasks (it switches to the wide layout when the settings page is wide).
-- The choice is kept in `nt.storage` under the key `style` (`"ledger"` / `"headline"` / `"line"`), synced across the account's devices; when unset or unrecognised the panel shows Ledger.
-- The panel re-reads it on start and whenever it becomes visible, gains focus, or its context or data changes, so a change in settings shows up on Next without a restart.
+- **Cards**: two `<nt-switch>` rows, “Overview strip” and “Completion heatmap”; cards switched off do not show at the top of Next, and with both off the preview says nothing will show.
+- **Overview strip**: **Style**, a `<nt-segmented>` for Ledger / Headline / One line, with a one-line hint for the chosen style.
+- **Completion heatmap**: **Layout**, a segmented control for Rolling year / Calendar year, and **Color**, six swatches; each with a one-line hint.
+- **Preview**: the enabled cards drawn live from the user's own tasks (the strip switches to the wide layout when the settings page is wide; the heatmap adapts to its own width), exactly as they show at the top of Next.
+- Choices are kept in `nt.storage`, synced across the account's devices: `style` (`ledger` / `headline` / `line`), `showOverview` and `showHeatmap` (booleans, both on by default), `heatMode` (`rolling` / `year`, `rolling` by default) and `heatPalette` (`pine` / `amber` / `lake` / `iris` / `rose` / `graphite`, `pine` by default). Unset or unrecognised values fall back to the defaults.
+- The panel re-reads them on start and whenever it becomes visible, gains focus, or its context or data changes, so a change in settings shows up on Next without a restart.
 
 ## What it counts
 
@@ -37,14 +57,17 @@ Shared details:
 
 Completion is done ÷ (done + planned), rounded to a whole percent; it never shows 100% while any task is still open.
 
-Only the user's own tasks are counted: their private folders, and shared folders they can edit where a task is unassigned or assigned to them. Hidden plugin folders are left out. The plugin asks only for `read` and writes nothing to tasks.
+**Each heatmap day** counts tasks done and not given up on that local day (`done_at`) plus every recorded completion of a repeating task (`completions[].done`, without `deleted` ones).
+
+Both count only the user's own tasks: their private folders, and shared folders they can edit where a task is unassigned or assigned to them. Hidden plugin folders and view-only shared folders are left out. The plugin asks only for `read` and writes nothing to tasks.
 
 ## API version
 
-Declares `api: "1.0"` and uses no capability added after 1.0: only `read`, `nt.data()`, `nt.on("data" | "context")`, `nt.context.language` and `nt.storage` (for the style). The settings page uses `<nt-row>` and `<nt-segmented>`, which exist since 1.0 as well. Colours, `--nt-group` and `--nt-radius` exist since 1.0; tokens added in 1.2 (`--nt-card-edge`, `--nt-card-margin`, `--nt-title-*`) are used when the host provides them and fall back to no edge, no margin and the body font on older hosts, matching their plain cards.
+Declares `api: "1.0"` and uses no capability added after 1.0: only `read`, `nt.data()`, `nt.on("data" | "context")`, `nt.context.language`, `nt.context.theme.dark`, `nt.storage` (for the choices) and `nt.ui.choose` (the calendar-year menu). The settings page uses `<nt-row>`, `<nt-switch>` and `<nt-segmented>`, which exist since 1.0 as well. Colours, `--nt-group` and `--nt-radius` exist since 1.0; tokens added in 1.2 (`--nt-card-edge`, `--nt-card-margin`, `--nt-title-*`) are used when the host provides them and fall back to no edge, no margin and the body font on older hosts, matching their plain cards.
 
 ## Versions
 
+- **1.3.0**: adds the completion heatmap as the second card at the top of Next: rolling year and calendar year layouts, six palettes with light and dark sets, fixed five-step intensity, year switching and cell tooltips. The settings page gains a “Cards” group with separate switches for the overview strip and the heatmap, plus layout and colour settings, and the preview reflects whichever cards are on.
 - **1.2.1**: fixes the panel and settings page sometimes being replaced wholesale by NextTodo's “plugin failed” notice: switching between narrow and wide, or redrawing the settings preview, resized the observed element inside a `ResizeObserver` callback, which makes the browser report `ResizeObserver loop completed with undelivered notifications` and the host treat the plugin as failed; drawing now waits for the next frame and the width is measured once at start. `nt.data()` also gets a timeout with retry and an empty-state fallback, and missing fields in the host's data no longer fail the whole page.
 - **1.2.0**: three styles (Ledger / Headline / One line) with a settings page to pick one; one honest composition bar out of all tasks with the completion rate always in view; order matched to the list; labels, captions and units in `em`; narrow/wide decided by the strip's own width; One line stacks its labels from three digits on; empty rate shown as “—”.
 - **1.1.0**: card drawn from the host's card tokens (flush, hairline and shadow themes now line up); column rules matched to the native half-pixel hairline and aligned with content; four- and five-digit figures no longer overflow; completion capped at 99% until nothing is left; day rollover caught up on visibility or focus; duplicate redraws skipped; screen readers hear each column once.
@@ -52,9 +75,9 @@ Declares `api: "1.0"` and uses no capability added after 1.0: only `read`, `nt.d
 
 ## Install
 
-- **From GitHub**: in NextTodo open Settings → Plugins → Add plugin and paste `https://github.com/Oahgnoh/nexttodo-allenoverview` (plugin ID: `oahgnoh/nexttodo-allenoverview`). Every version is a Release (currently `v1.2.1`) with a `plugin.zip` asset, so updates are checked automatically.
-- **From a file**: pick `release/next-overview-1.2.1.zip` (versioned file name, same contents as `dist/plugin.zip` from `npm run build`).
-- **Releasing**: bump the version in both `plugin.json` and `package.json`, commit, then push an annotated tag with the same name, e.g. `git tag -a v1.2.1 -m "What's new"`; the Release workflow checks the tag against `plugin.json`, builds, checks and uploads `plugin.zip`, using the tag message as the release notes.
+- **From GitHub**: in NextTodo open Settings → Plugins → Add plugin and paste `https://github.com/Oahgnoh/nexttodo-allenoverview` (plugin ID: `oahgnoh/nexttodo-allenoverview`). Every version is a Release (currently `v1.3.0`) with a `plugin.zip` asset, so updates are checked automatically.
+- **From a file**: pick `release/next-overview-1.3.0.zip` (versioned file name, same contents as `dist/plugin.zip` from `npm run build`).
+- **Releasing**: bump the version in both `plugin.json` and `package.json`, commit, then push an annotated tag with the same name, e.g. `git tag -a v1.3.0 -m "What's new"`; the Release workflow checks the tag against `plugin.json`, builds, checks and uploads `plugin.zip`, using the tag message as the release notes.
 
 Author: Oahgnoh.
 
@@ -67,4 +90,4 @@ npm run build          # type-check and pack dist/plugin.zip
 npm run check -- --strict
 ```
 
-The source is small: `src/summary.ts` does the counting, `src/strings.ts` holds the Chinese and English copy and compact figures, `src/prefs.ts` reads and saves the style, `src/variants/` has the three renderers and their shared parts (`ledger.ts` / `headline.ts` / `line.ts` / `parts.ts` / `index.ts`), `src/styles/base.css` and `overview.css` style them, `src/panel.ts` mounts and refreshes the panel and `src/settings.ts` draws the settings page.
+The source is small: `src/summary.ts` counts the overview and defines whose tasks count, `src/heat.ts` does the heatmap maths (daily counts, both grids, year list, six palettes), `src/strings.ts` and `src/heat-text.ts` hold the Chinese and English copy, `src/settings-text.ts` the settings page's, `src/prefs.ts` reads and saves every choice, `src/variants/` has the three overview renderers and their shared parts, `src/heatmap.ts` draws the heatmap and its tooltip, `src/styles/` holds `base.css` / `overview.css` / `heatmap.css`, `src/panel.ts` mounts and refreshes the panel and `src/settings.ts` draws the settings page.
