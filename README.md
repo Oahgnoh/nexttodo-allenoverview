@@ -45,15 +45,16 @@
 
 ## 版本
 
+- **1.2.1**：修复面板与设置页有概率整块显示“插件出错”的问题：宽窄切换或设置页重画时在 `ResizeObserver` 回调里改动了自身高度，浏览器报 `ResizeObserver loop completed with undelivered notifications`，宿主据此判为插件出错；现在改为在下一帧绘制，并在启动时先量一次宽度。另外 `nt.data()` 增加超时重试与空态兜底，宿主返回的数据缺字段时不再让整页出错。
 - **1.2.0**：三种样式（报刊条 / 头条 / 一行）与设置页三选一；底部改为按总量分段的真实构成条并始终显示完成率；顺序与列表对齐；标签、说明、单位改用 `em`；宽窄按数字条自身宽度判断；一行样式在三位数时自动两行；空态完成率显示“—”。
 - **1.1.0**：外框改用宿主卡片令牌并支持通栏/边线/投影主题；栏间线改为与原生一致的半像素细线并对齐内容；千级、万级数字防溢出；完成率封顶 99%；面板重新可见时补算跨日；重画去重；读屏不再重复播报。
 - **1.0.0**：首版，四栏报刊数字条。
 
 ## 安装
 
-- **GitHub**：在 NextTodo“设置 → 插件 → 添加插件”里贴入 `https://github.com/Oahgnoh/nexttodo-allenoverview`（插件 ID：`oahgnoh/nexttodo-allenoverview`）。每个版本是一个 Release（当前 `v1.2.0`），附件为 `plugin.zip`，装好后可自动检查更新。
-- **从文件**：选择 `release/next-overview-1.2.0.zip`（文件名带版本号，内容等同 `npm run build` 打出的 `dist/plugin.zip`）。
-- **发新版本**：同时改 `plugin.json` 与 `package.json` 的版本号并提交，再打同名附注标签 `git tag -a v1.2.0 -m "更新说明"` 并 `git push origin v1.2.0`；Release 工作流会核对标签与 `plugin.json` 的 `version` 一致、构建校验并上传 `plugin.zip`，标签说明即更新说明。
+- **GitHub**：在 NextTodo“设置 → 插件 → 添加插件”里贴入 `https://github.com/Oahgnoh/nexttodo-allenoverview`（插件 ID：`oahgnoh/nexttodo-allenoverview`）。每个版本是一个 Release（当前 `v1.2.1`），附件为 `plugin.zip`，装好后可自动检查更新。
+- **从文件**：选择 `release/next-overview-1.2.1.zip`（文件名带版本号，内容等同 `npm run build` 打出的 `dist/plugin.zip`）。
+- **发新版本**：同时改 `plugin.json` 与 `package.json` 的版本号并提交，再打同名附注标签 `git tag -a v1.2.1 -m "更新说明"` 并 `git push origin v1.2.1`；Release 工作流会核对标签与 `plugin.json` 的 `version` 一致、构建校验并上传 `plugin.zip`，标签说明即更新说明。
 
 作者：Oahgnoh。
 

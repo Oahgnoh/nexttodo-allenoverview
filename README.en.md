@@ -45,15 +45,16 @@ Declares `api: "1.0"` and uses no capability added after 1.0: only `read`, `nt.d
 
 ## Versions
 
+- **1.2.1**: fixes the panel and settings page sometimes being replaced wholesale by NextTodo's “plugin failed” notice: switching between narrow and wide, or redrawing the settings preview, resized the observed element inside a `ResizeObserver` callback, which makes the browser report `ResizeObserver loop completed with undelivered notifications` and the host treat the plugin as failed; drawing now waits for the next frame and the width is measured once at start. `nt.data()` also gets a timeout with retry and an empty-state fallback, and missing fields in the host's data no longer fail the whole page.
 - **1.2.0**: three styles (Ledger / Headline / One line) with a settings page to pick one; one honest composition bar out of all tasks with the completion rate always in view; order matched to the list; labels, captions and units in `em`; narrow/wide decided by the strip's own width; One line stacks its labels from three digits on; empty rate shown as “—”.
 - **1.1.0**: card drawn from the host's card tokens (flush, hairline and shadow themes now line up); column rules matched to the native half-pixel hairline and aligned with content; four- and five-digit figures no longer overflow; completion capped at 99% until nothing is left; day rollover caught up on visibility or focus; duplicate redraws skipped; screen readers hear each column once.
 - **1.0.0**: first release, the four-column ledger strip.
 
 ## Install
 
-- **From GitHub**: in NextTodo open Settings → Plugins → Add plugin and paste `https://github.com/Oahgnoh/nexttodo-allenoverview` (plugin ID: `oahgnoh/nexttodo-allenoverview`). Every version is a Release (currently `v1.2.0`) with a `plugin.zip` asset, so updates are checked automatically.
-- **From a file**: pick `release/next-overview-1.2.0.zip` (versioned file name, same contents as `dist/plugin.zip` from `npm run build`).
-- **Releasing**: bump the version in both `plugin.json` and `package.json`, commit, then push an annotated tag with the same name, e.g. `git tag -a v1.2.0 -m "What's new"`; the Release workflow checks the tag against `plugin.json`, builds, checks and uploads `plugin.zip`, using the tag message as the release notes.
+- **From GitHub**: in NextTodo open Settings → Plugins → Add plugin and paste `https://github.com/Oahgnoh/nexttodo-allenoverview` (plugin ID: `oahgnoh/nexttodo-allenoverview`). Every version is a Release (currently `v1.2.1`) with a `plugin.zip` asset, so updates are checked automatically.
+- **From a file**: pick `release/next-overview-1.2.1.zip` (versioned file name, same contents as `dist/plugin.zip` from `npm run build`).
+- **Releasing**: bump the version in both `plugin.json` and `package.json`, commit, then push an annotated tag with the same name, e.g. `git tag -a v1.2.1 -m "What's new"`; the Release workflow checks the tag against `plugin.json`, builds, checks and uploads `plugin.zip`, using the tag message as the release notes.
 
 Author: Oahgnoh.
 

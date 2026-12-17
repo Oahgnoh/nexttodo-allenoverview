@@ -42,10 +42,12 @@ function rootOf(folderId: string | null, parents: Map<string, string | null>): s
 /** Summarises the tasks that are the user's, as Next and Completed count them: own folders, and shared
  * folders the user can change and is free to do (or is assigned), without hidden plugin folders. */
 export function summarize(data: Data, today: string = dayOf(new Date())): Summary {
-  const me = data.user.id;
-  const parents = new Map(data.folders.map((f) => [f.id, f.parent_id] as const));
-  const byId = new Map(data.folders.map((f) => [f.id, f] as const));
-  const shares = new Map(data.shares.map((s) => [s.folder_id, s] as const));
+  // Lists a host of another version might leave out are read as empty rather than failing the page.
+  const me = data.user?.id ?? "";
+  const folders = data.folders ?? [];
+  const parents = new Map(folders.map((f) => [f.id, f.parent_id] as const));
+  const byId = new Map(folders.map((f) => [f.id, f] as const));
+  const shares = new Map((data.shares ?? []).map((s) => [s.folder_id, s] as const));
 
   const mine = (task: Data["tasks"][number]): boolean => {
     if (task.folder_id === null) return true;
@@ -59,9 +61,10 @@ export function summarize(data: Data, today: string = dayOf(new Date())): Summar
     const share = shares.get(root);
     if (!share) return true;
     if (share.owner === me) return true;
-    if (share.viewers.includes(me)) return false;
-    if (!share.members.includes(me)) return false;
-    return task.assignees.length === 0 || task.assignees.includes(me);
+    if ((share.viewers ?? []).includes(me)) return false;
+    if (!(share.members ?? []).includes(me)) return false;
+    const assignees = task.assignees ?? [];
+    return assignees.length === 0 || assignees.includes(me);
   };
 
   let todayCount = 0;
@@ -70,7 +73,7 @@ export function summarize(data: Data, today: string = dayOf(new Date())): Summar
   let done = 0;
   let doneToday = 0;
 
-  for (const task of data.tasks) {
+  for (const task of data.tasks ?? []) {
     if (!mine(task)) continue;
     const finished = task.status === "done" || task.status === "dropped";
     if (!finished) {
