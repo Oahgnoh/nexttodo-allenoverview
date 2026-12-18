@@ -1,5 +1,7 @@
 # Overview widgets
 
+![The three styles: Blocks, Quad and Columns](docs/styles.png)
+
 Two read-only cards at the top of **Next**: an **overview strip** and a **completion heatmap**, each switched on or off in settings. No page of its own, nothing written to your tasks.
 
 [中文](README.md)

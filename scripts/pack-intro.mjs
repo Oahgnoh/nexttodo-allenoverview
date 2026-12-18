@@ -1,9 +1,10 @@
 // The repository's READMEs are an illustrated guide for GitHub. NextTodo shows the READMEs *inside*
 // the package in its install dialog and plugin details, where only the first lines fit and docs/
-// pictures are not shipped. This swaps them for the short, text-only introductions in intro/, then
-// rewrites dist/plugin.zip in the same stored format nexttodo-plugin build uses.
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// pictures are not shipped. This swaps them for the short introductions in intro/, puts the one
+// small style picture they open with into the package too, then rewrites dist/plugin.zip in the
+// same stored format nexttodo-plugin build uses.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { crc32 } from "node:zlib";
 
 const zip = readFileSync("dist/plugin.zip");
@@ -43,8 +44,19 @@ for (const name of ["README.md", "README.en.md"]) {
   writeFileSync(join("dist", "plugin", name), intro);
 }
 
+// The one picture the introductions open with: kept small so the package stays small.
+for (const name of ["docs/styles.png"]) {
+  if (!existsSync(name)) continue;
+  const data = readFileSync(name);
+  const found = files.find((file) => file.name === name);
+  if (found) found.data = data;
+  else files.push({ name, data });
+  mkdirSync(dirname(join("dist", "plugin", name)), { recursive: true });
+  writeFileSync(join("dist", "plugin", name), data);
+}
+
 writeFileSync("dist/plugin.zip", storedZip(files));
-console.log(`已换上纯文字介绍：${files.map((file) => file.name).join(", ")}`);
+console.log(`已换上介绍：${files.map((file) => file.name).join(", ")}`);
 
 /** A zip of `files`, stored as they are, without dates, so the same files make the same zip. */
 function storedZip(files) {
