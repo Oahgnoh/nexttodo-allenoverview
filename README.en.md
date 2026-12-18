@@ -9,7 +9,7 @@ Two cards at the top of **Next**: an **overview strip** and a **completion heatm
 ## What you get
 
 - **Overview strip**: overdue, to do today, done today and today's total at a glance, with today's completion rate. Three styles: Blocks (default), Quad and Columns; a simple mode shows just the four numbers.
-- **Completion heatmap**: every day's finished tasks laid out as a year calendar — the deeper the colour, the more done that day. Two layouts: Rolling year (default, the last 12 months) and Calendar year (Jan 1 – Dec 31); six palettes: Pine (default), Amber, Lake, Iris, Rose and Graphite. A simple mode keeps just the grid.
+- **Completion heatmap**: every day's finished tasks laid out as a year calendar — the deeper the colour, the more done that day. Two layouts: Rolling year (default, the last 12 months) and Calendar year (Jan 1 – Dec 31); six palettes: Pine (default), Amber, Lake, Iris, Rose and Graphite. A simple mode keeps just the grid. On wide panels cells cap at 12 px and the stats and legend move up into the month row, so the card stops growing taller with the panel.
 - **Fits your theme**: light and dark are picked up automatically, Chinese and English are both supported, and phones and wide panels each get their own layout.
 - **Live preview in settings**: switch cards on and off and change style, layout or palette with the preview updating right beside you.
 
@@ -62,7 +62,7 @@ Updates are checked automatically; you can also download `plugin.zip` from [Rele
 
 ## Versions
 
-Currently **v1.10.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases) for the full history.
+Currently **v1.13.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases) for the full history.
 
 ## Development
 

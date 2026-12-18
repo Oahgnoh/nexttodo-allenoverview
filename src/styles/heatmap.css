@@ -21,7 +21,12 @@
   --hm-month-size: 11px;
   --hm-foot-size: 11px;
   --hm-legend: 7px;
-  --hm-0: var(--nt-surface-high);
+  /* The empty square's tone is a light wash of the text colour rather than a surface layer: on the
+     glass theme's translucent light cards the surface layers are white-on-white and the empty
+     squares (and the legend's first swatch) disappear; a wash of --nt-text reads in every theme. */
+  --hm-0: color-mix(in srgb, var(--nt-text) 9%, transparent);
+  /* Cells never grow past this, so a wide panel cannot stretch the 7 rows taller. */
+  --hm-cell-max: 12px;
   display: block;
   min-width: 0;
   padding: var(--hm-pad);
@@ -73,7 +78,7 @@
 .hm-plot {
   display: grid;
   grid-template-columns: var(--hm-gutter) minmax(0, 1fr);
-  grid-template-rows: auto auto;
+  grid-template-rows: auto auto auto;
   column-gap: var(--hm-plot-gap);
 }
 
@@ -84,7 +89,7 @@
 
 .hm-plot.is-only-weeks {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto;
+  grid-template-rows: auto auto;
 }
 
 .hm-plot.is-only-weeks .hm-weeks {
@@ -92,10 +97,16 @@
   grid-row: 1;
 }
 
+.hm-plot.is-only-weeks .hm-foot {
+  grid-column: 1;
+  grid-row: 2;
+}
+
 .hm-months {
   grid-column: 2;
   grid-row: 1;
   display: flex;
+  justify-content: center;
   gap: var(--hm-gap);
   height: 14px;
   margin-bottom: 4px;
@@ -108,6 +119,7 @@
   position: relative;
   flex: 1 1 0;
   min-width: 0;
+  max-width: var(--hm-cell-max);
 }
 
 .hm-mcol span {
@@ -164,12 +176,14 @@
   grid-row: 2;
   display: flex;
   align-items: flex-start;
+  justify-content: center;
   gap: var(--hm-gap);
 }
 
 .hm-week {
   flex: 1 1 0;
   min-width: 0;
+  max-width: var(--hm-cell-max);
   display: flex;
   flex-direction: column;
   gap: var(--hm-gap);
@@ -217,6 +231,8 @@
 /* ---------- Footer: stats + legend ---------- */
 
 .hm-foot {
+  grid-column: 1 / -1;
+  grid-row: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -313,6 +329,53 @@
 .hm-legend i[data-level="2"] { background: var(--p2); }
 .hm-legend i[data-level="3"] { background: var(--p3); }
 .hm-legend i[data-level="4"] { background: var(--p4); }
+
+/* ---------- Wide cards: capped cells, stats moved up ---------- */
+
+/* Above ~860 px the cells would grow past 12 px, so `--hm-cell-max` caps them and the grid packs
+   against the start of its track (centred while there is no room for anything else). Once the card
+   is wide enough for the grid plus the stats and legend on the same line, the footer moves up
+   beside the month labels — the plot and the footer become one grid — and the card loses the
+   whole footer line. Narrower cards keep the footer under the grid. */
+@container (min-width: 1180px) {
+  .hm:not(.is-simple) {
+    display: grid;
+    grid-template-columns: var(--hm-gutter) minmax(0, 1fr) auto;
+    column-gap: var(--hm-plot-gap);
+    align-items: start;
+  }
+
+  /* The plot's own grid dissolves into the card's: months and weeks sit in column 2, the footer
+     takes the spare column 3 on the month row. */
+  .hm:not(.is-simple) .hm-plot {
+    display: contents;
+  }
+
+  .hm:not(.is-simple) .hm-months {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    justify-content: flex-start;
+  }
+
+  .hm:not(.is-simple) .hm-days {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .hm:not(.is-simple) .hm-weeks {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+
+  .hm:not(.is-simple) .hm-foot {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    flex-wrap: nowrap;
+    margin: -1px 0 0;
+  }
+}
 
 /* ---------- Tooltip ---------- */
 

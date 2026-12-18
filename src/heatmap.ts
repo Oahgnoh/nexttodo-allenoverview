@@ -66,10 +66,10 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
   card.setAttribute("aria-label", t.name);
 
   /* Plot: month labels over the columns, weekday labels down the left (wide only), 53 week columns.
-     The simple layout drops the labels and keeps only the cells. */
+     The simple layout drops the labels and keeps only the cells. The summary is carried by the
+     cells themselves, so the footer's year control stays outside the image role. */
   const plot = h("div", simple ? "hm-plot is-only-weeks" : "hm-plot");
-  plot.setAttribute("role", "img");
-  plot.setAttribute("aria-label", t.summary(range, grid.total, grid.activeDays, grid.streak));
+  const summary = t.summary(range, grid.total, grid.activeDays, grid.streak);
 
   if (!simple) {
     const months = h("div", "hm-months");
@@ -95,7 +95,8 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
   }
 
   const weeks = h("div", "hm-weeks");
-  weeks.setAttribute("aria-hidden", "true");
+  weeks.setAttribute("role", "img");
+  weeks.setAttribute("aria-label", summary);
   for (const week of grid.weeks) {
     const col = h("div", "hm-week");
     for (const cell of week) {
@@ -163,9 +164,7 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
     // Compact: only the year control in calendar-year mode; rolling needs no foot at all.
     if (o.mode === "year") {
       foot.append(stats);
-      card.append(plot, foot);
-    } else {
-      card.append(plot);
+      plot.append(foot);
     }
   } else {
     if (empty) {
@@ -182,8 +181,9 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
       legend.append(h("span", undefined, t.more));
       foot.append(stats, legend);
     }
-    card.append(plot, foot);
+    plot.append(foot);
   }
+  card.append(plot);
 
   host.append(card);
   return host;

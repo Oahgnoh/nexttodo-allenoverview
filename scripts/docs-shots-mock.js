@@ -6,22 +6,42 @@
 (function () {
   var q = new URLSearchParams(location.search);
   var wide = q.get("wide") === "1";
-  var W = wide ? 702 : q.get("page") === "settings" ? 430 : 362;
+  var W = Number(q.get("w")) || (wide ? 702 : q.get("page") === "settings" ? 430 : 362);
   var dark = q.get("dark") === "1";
+  // glass=1 stands in for NextTodo's glass theme (light and dark token sets from themes.css), so the
+  // shots can show what the cards look like on its translucent white cards.
+  var glass = q.get("glass") === "1";
+  var pageBg = glass
+    ? dark
+      ? "linear-gradient(135deg,#16211c,#1c1a28 50%,#101a22)"
+      : "linear-gradient(135deg,#e8f3ec,#f7e9ef 50%,#e6eef7)"
+    : "var(--nt-surface)";
+  var vars = glass
+    ? dark
+      ? "--nt-surface:transparent;--nt-group:rgba(30,36,40,.56);--nt-surface-high:rgba(40,44,50,.82);" +
+        "--nt-text:#dee4df;--nt-text-variant:#bfc9c2;--nt-radius:24px;" +
+        "--nt-card-backdrop:blur(20px) saturate(1.8);" +
+        "--nt-card-edge:inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 .5px rgba(255,255,255,.1);"
+      : "--nt-surface:transparent;--nt-group:rgba(255,255,255,.56);--nt-surface-high:rgba(255,255,255,.82);" +
+        "--nt-text:#171d1a;--nt-text-variant:#404944;--nt-radius:24px;" +
+        "--nt-card-backdrop:blur(20px) saturate(1.8);" +
+        "--nt-card-edge:inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 .5px rgba(255,255,255,.7);"
+    : "--nt-surface:" + (dark ? "#0f1512" : "#f5fbf6") + ";" +
+      "--nt-group:" + (dark ? "#1b211e" : "#ffffff") + ";" +
+      "--nt-surface-high:" + (dark ? "#2a302d" : "#e4eae5") + ";" +
+      "--nt-text:" + (dark ? "#dee4df" : "#171d1a") + ";" +
+      "--nt-text-variant:" + (dark ? "#bfc9c2" : "#404944") + ";" +
+      "--nt-radius:14px;--nt-card-backdrop:none;--nt-card-edge:none;";
 
   var st = document.createElement("style");
   st.textContent = [
     ":root{",
-    "--nt-surface:" + (dark ? "#0f1512" : "#f5fbf6") + ";",
-    "--nt-group:" + (dark ? "#1b211e" : "#ffffff") + ";",
-    "--nt-text:" + (dark ? "#dee4df" : "#171d1a") + ";",
-    "--nt-text-variant:" + (dark ? "#bfc9c2" : "#404944") + ";",
-    "--nt-radius:14px;",
+    vars,
     "--nt-space:16px;",
     "--nt-primary:#1f8a5f;",
     '--nt-font:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;',
     "}",
-    "html,body{margin:0;padding:0;background:var(--nt-surface);width:" + W + "px;}",
+    "html,body{margin:0;padding:0;width:" + W + "px;background:" + pageBg + ";}",
     // Settings rows: one white block per .group, hairline between rows — the app's settings look.
     "main .group{background:var(--nt-group);border-radius:var(--nt-radius,14px);overflow:hidden;}",
     "main .group > nt-row + nt-row{border-top:1px solid rgba(0,0,0,.07);}",
@@ -97,6 +117,8 @@
     style: q.get("style") || "tiles",
     showOverview: q.get("ov") !== "0",
     showHeatmap: q.get("heat") !== "0",
+    overviewSimple: q.get("simple") === "1",
+    heatSimple: q.get("simple") === "1",
     heatMode: q.get("mode") || "rolling",
     heatPalette: q.get("pal") || "pine",
   };
