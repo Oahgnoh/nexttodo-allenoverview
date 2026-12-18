@@ -25,6 +25,10 @@ export interface Prefs {
   style: Style;
   showOverview: boolean;
   showHeatmap: boolean;
+  /** Overview's compact mode: the four numbers only, no completion-rate chrome. */
+  overviewSimple: boolean;
+  /** Heatmap's compact mode: the grid only, no month labels, foot text or legend. */
+  heatSimple: boolean;
   mode: Mode;
   palette: PaletteId;
 }
@@ -33,6 +37,8 @@ export const DEFAULT_PREFS: Prefs = {
   style: DEFAULT_STYLE,
   showOverview: true,
   showHeatmap: true,
+  overviewSimple: false,
+  heatSimple: false,
   mode: DEFAULT_MODE,
   palette: DEFAULT_PALETTE,
 };
@@ -42,6 +48,8 @@ const KEYS: Record<keyof Prefs, string> = {
   style: "style",
   showOverview: "showOverview",
   showHeatmap: "showHeatmap",
+  overviewSimple: "overviewSimple",
+  heatSimple: "heatSimple",
   mode: "heatMode",
   palette: "heatPalette",
 };
@@ -76,10 +84,12 @@ async function read(key: string): Promise<unknown> {
 
 /** Every choice for this user; defaults for those not kept yet or that cannot be read. */
 export async function readPrefs(): Promise<Prefs> {
-  const [style, showOverview, showHeatmap, mode, palette] = await Promise.all([
+  const [style, showOverview, showHeatmap, overviewSimple, heatSimple, mode, palette] = await Promise.all([
     read(KEYS.style),
     read(KEYS.showOverview),
     read(KEYS.showHeatmap),
+    read(KEYS.overviewSimple),
+    read(KEYS.heatSimple),
     read(KEYS.mode),
     read(KEYS.palette),
   ]);
@@ -87,6 +97,8 @@ export async function readPrefs(): Promise<Prefs> {
     style: asStyle(style),
     showOverview: asShown(showOverview, DEFAULT_PREFS.showOverview),
     showHeatmap: asShown(showHeatmap, DEFAULT_PREFS.showHeatmap),
+    overviewSimple: asShown(overviewSimple, DEFAULT_PREFS.overviewSimple),
+    heatSimple: asShown(heatSimple, DEFAULT_PREFS.heatSimple),
     mode: asMode(mode),
     palette: asPalette(palette),
   };

@@ -16,6 +16,8 @@ export interface HeatOptions {
   today: string;
   lang: Lang;
   dark: boolean;
+  /** Compact layout: just the cell grid (plus the year control in calendar-year mode). */
+  simple?: boolean;
   /** Years offered in the calendar-year layout, newest first; the current year is always one. */
   years: number[];
   /** Opens the host's menu under `anchor` and gives the year picked, or null when it is closed. */
@@ -53,38 +55,44 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
   const t = heatText(o.lang);
   const grid = buildGrid(o.mode, o.year, o.counts, o.today);
   const range = o.mode === "rolling" ? t.last12 : t.yearName(o.year);
+  const simple = o.simple === true;
 
   const host = h("div", "hm-host");
 
-  const card = h("section", `hm hm-mode-${o.mode}`);
+  const card = h("section", `hm hm-mode-${o.mode}${simple ? " is-simple" : ""}`);
   card.dataset.pal = o.palette;
   applyPalette(card, o.palette, o.dark);
   card.setAttribute("role", "group");
   card.setAttribute("aria-label", t.name);
 
-  /* Plot: month labels over the columns, weekday labels down the left (wide only), 53 week columns. */
-  const plot = h("div", "hm-plot");
+  /* Plot: month labels over the columns, weekday labels down the left (wide only), 53 week columns.
+     The simple layout drops the labels and keeps only the cells. */
+  const plot = h("div", simple ? "hm-plot is-only-weeks" : "hm-plot");
   plot.setAttribute("role", "img");
   plot.setAttribute("aria-label", t.summary(range, grid.total, grid.activeDays, grid.streak));
 
-  const months = h("div", "hm-months");
-  months.setAttribute("aria-hidden", "true");
-  const labelAt = new Map(grid.labels.map((l) => [l.col, l.month] as const));
-  for (let c = 0; c < grid.weeks.length; c++) {
-    const col = h("div", "hm-mcol");
-    const month = labelAt.get(c);
-    if (month !== undefined) {
-      const label = h("span", undefined, t.months[month]);
-      // On very narrow cards every other month label steps aside so the rest keep their distance.
-      if (month % 2 === 0) label.classList.add("is-alt");
-      col.append(label);
+  if (!simple) {
+    const months = h("div", "hm-months");
+    months.setAttribute("aria-hidden", "true");
+    const labelAt = new Map(grid.labels.map((l) => [l.col, l.month] as const));
+    for (let c = 0; c < grid.weeks.length; c++) {
+      const col = h("div", "hm-mcol");
+      const month = labelAt.get(c);
+      if (month !== undefined) {
+        const label = h("span", undefined, t.months[month]);
+        // On very narrow cards every other month label steps aside so the rest keep their distance.
+        if (month % 2 === 0) label.classList.add("is-alt");
+        col.append(label);
+      }
+      months.append(col);
     }
-    months.append(col);
-  }
 
-  const days = h("div", "hm-days");
-  days.setAttribute("aria-hidden", "true");
-  for (let r = 0; r < 7; r++) days.append(h("span", undefined, r % 2 === 0 && r < 6 ? t.weekdays[r / 2] : ""));
+    const days = h("div", "hm-days");
+    days.setAttribute("aria-hidden", "true");
+    for (let r = 0; r < 7; r++) days.append(h("span", undefined, r % 2 === 0 && r < 6 ? t.weekdays[r / 2] : ""));
+
+    plot.append(months, days);
+  }
 
   const weeks = h("div", "hm-weeks");
   weeks.setAttribute("aria-hidden", "true");
@@ -102,12 +110,13 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
     weeks.append(col);
   }
 
-  plot.append(months, days, weeks);
+  plot.append(weeks);
 
   /* Footer: stats on the left, the 5-step legend on the right. With nothing finished yet the
      stats give way to one line that says the grid will fill in, and the legend steps aside (it
      would only explain steps that have nothing to show). In the calendar-year layout the year
-     control stays: a past year may still hold completions worth switching to. */
+     control stays: a past year may still hold completions worth switching to.
+     The simple layout keeps only that year control in calendar-year mode. */
   const foot = h("div", "hm-foot");
   const stats = h("div", "hm-stats");
   const sep = () => h("span", "hm-sep", "·");
@@ -134,34 +143,48 @@ export function renderHeatmap(o: HeatOptions): HTMLElement {
     } else {
       stats.append(h("span", "hm-year-static", String(o.year)));
     }
-    if (empty && o.years.length <= 1) {
-      stats.append(sep(), h("span", undefined, t.emptyHint));
+    if (!simple) {
+      if (empty && o.years.length <= 1) {
+        stats.append(sep(), h("span", undefined, t.emptyHint));
+      } else {
+        stats.append(sep(), h("span", undefined, t.days(grid.activeDays)), sep(), h("span", undefined, t.done(grid.total)));
+      }
+    }
+  } else if (!simple) {
+    if (empty) {
+      stats.append(h("span", undefined, t.emptyHint));
     } else {
-      stats.append(sep(), h("span", undefined, t.days(grid.activeDays)), sep(), h("span", undefined, t.done(grid.total)));
+      stats.append(h("span", undefined, t.last12), sep(), h("span", undefined, t.done(grid.total)));
+      if (grid.streak >= 2) stats.append(sep(), h("span", undefined, t.streak(grid.streak)));
     }
-  } else if (empty) {
-    stats.append(h("span", undefined, t.emptyHint));
-  } else {
-    stats.append(h("span", undefined, t.last12), sep(), h("span", undefined, t.done(grid.total)));
-    if (grid.streak >= 2) stats.append(sep(), h("span", undefined, t.streak(grid.streak)));
   }
 
-  if (empty) {
-    foot.append(stats);
-  } else {
-    const legend = h("div", "hm-legend");
-    legend.setAttribute("aria-hidden", "true");
-    legend.append(h("span", undefined, t.less));
-    for (let i = 0; i <= 4; i++) {
-      const sq = h("i");
-      sq.dataset.level = String(i);
-      legend.append(sq);
+  if (simple) {
+    // Compact: only the year control in calendar-year mode; rolling needs no foot at all.
+    if (o.mode === "year") {
+      foot.append(stats);
+      card.append(plot, foot);
+    } else {
+      card.append(plot);
     }
-    legend.append(h("span", undefined, t.more));
-    foot.append(stats, legend);
+  } else {
+    if (empty) {
+      foot.append(stats);
+    } else {
+      const legend = h("div", "hm-legend");
+      legend.setAttribute("aria-hidden", "true");
+      legend.append(h("span", undefined, t.less));
+      for (let i = 0; i <= 4; i++) {
+        const sq = h("i");
+        sq.dataset.level = String(i);
+        legend.append(sq);
+      }
+      legend.append(h("span", undefined, t.more));
+      foot.append(stats, legend);
+    }
+    card.append(plot, foot);
   }
 
-  card.append(plot, foot);
   host.append(card);
   return host;
 }

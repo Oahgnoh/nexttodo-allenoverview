@@ -75,8 +75,17 @@ function ring(s: Summary, c: Copy): HTMLElement {
   return wrap;
 }
 
-export function renderRing(s: Summary, c: Copy, wide: boolean, dark: boolean): HTMLElement {
-  const el = root(s, c, "ring", wide, dark);
+export function renderRing(s: Summary, c: Copy, wide: boolean, dark: boolean, simple = false): HTMLElement {
+  const el = root(s, c, "ring", wide, dark, simple);
+
+  const grid = h("div", "ring-grid");
+  for (const key of ORDER) grid.append(statCell("ring", key, s, c));
+
+  if (simple) {
+    // Compact: the 2 × 2 numbers only — the ring and its rate go away.
+    el.append(h("div", "nv-card", h("div", "ring-body", grid)));
+    return el;
+  }
 
   const drawing = ring(s, c);
   const caption = h("span", "ring-caption", c.ringLabel(s));
@@ -86,9 +95,6 @@ export function renderRing(s: Summary, c: Copy, wide: boolean, dark: boolean): H
   col.setAttribute("role", "group");
   col.setAttribute("aria-label", spokenRate);
   col.title = spokenRate;
-
-  const grid = h("div", "ring-grid");
-  for (const key of ORDER) grid.append(statCell("ring", key, s, c));
 
   el.append(h("div", "nv-card", h("div", "ring-body", col, grid)));
   return el;

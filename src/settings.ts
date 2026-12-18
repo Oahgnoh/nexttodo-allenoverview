@@ -37,10 +37,12 @@ const cards = document.querySelector<HTMLElement>("#cards")!;
 const cardsHint = document.querySelector<HTMLElement>("#cards-hint")!;
 const overviewHeading = document.querySelector<HTMLElement>("#overview-heading")!;
 const styleRow = document.querySelector<HTMLElement>("#style-row")!;
+const overviewSimpleRow = document.querySelector<HTMLElement>("#overview-simple-row")!;
 const styleHint = document.querySelector<HTMLElement>("#style-hint")!;
 const heatHeading = document.querySelector<HTMLElement>("#heat-heading")!;
 const modeRow = document.querySelector<HTMLElement>("#mode-row")!;
 const paletteRow = document.querySelector<HTMLElement>("#palette-row")!;
+const heatSimpleRow = document.querySelector<HTMLElement>("#heat-simple-row")!;
 const modeHint = document.querySelector<HTMLElement>("#mode-hint")!;
 const paletteHint = document.querySelector<HTMLElement>("#palette-hint")!;
 const previewHeading = document.querySelector<HTMLElement>("#preview-heading")!;
@@ -59,6 +61,8 @@ let styleSeg: (HTMLElement & { value: string }) | null = null;
 let modeSeg: (HTMLElement & { value: string }) | null = null;
 let overviewSwitch: (HTMLElement & { checked: boolean }) | null = null;
 let heatSwitch: (HTMLElement & { checked: boolean }) | null = null;
+let overviewSimpleSwitch: (HTMLElement & { checked: boolean }) | null = null;
+let heatSimpleSwitch: (HTMLElement & { checked: boolean }) | null = null;
 let paletteSub: HTMLElement | null = null;
 let swatches: HTMLElement | null = null;
 let drawnKey = "";
@@ -122,6 +126,8 @@ function syncControls() {
   if (modeSeg && modeSeg.value !== prefs.mode) modeSeg.value = prefs.mode;
   if (overviewSwitch) overviewSwitch.checked = prefs.showOverview;
   if (heatSwitch) heatSwitch.checked = prefs.showHeatmap;
+  if (overviewSimpleSwitch) overviewSimpleSwitch.checked = prefs.overviewSimple;
+  if (heatSimpleSwitch) heatSimpleSwitch.checked = prefs.heatSimple;
   syncSwatches();
   drawHints();
   syncSections();
@@ -237,6 +243,20 @@ function drawControls() {
   styleSeg = styleControl;
   styleRow.replaceChildren(document.createTextNode(t.styleRow), styleControl);
 
+  // Overview simple mode.
+  const overviewSimple = switchRow(t.overviewSimpleRow, t.overviewSimpleSub, prefs.overviewSimple, (on) => {
+    if (on === prefs.overviewSimple) return;
+    prefs = { ...prefs, overviewSimple: on };
+    drawPreview();
+    save("overviewSimple", on);
+  });
+  overviewSimpleSwitch = overviewSimple.toggle;
+  overviewSimpleRow.replaceChildren(
+    document.createTextNode(t.overviewSimpleRow),
+    subSpan(t.overviewSimpleSub),
+    overviewSimple.toggle,
+  );
+
   // Heatmap layout.
   const modeControl = segmented(t.modeRow, MODES, t.modeNames, prefs.mode, (value) => {
     const next: Mode = asMode(value);
@@ -279,6 +299,20 @@ function drawControls() {
   }
   swatches = sw;
   paletteRow.replaceChildren(paletteLabel, paletteSubEl, sw);
+
+  // Heatmap simple mode.
+  const heatSimple = switchRow(t.heatSimpleRow, t.heatSimpleSub, prefs.heatSimple, (on) => {
+    if (on === prefs.heatSimple) return;
+    prefs = { ...prefs, heatSimple: on };
+    drawPreview();
+    save("heatSimple", on);
+  });
+  heatSimpleSwitch = heatSimple.toggle;
+  heatSimpleRow.replaceChildren(
+    document.createTextNode(t.heatSimpleRow),
+    subSpan(t.heatSimpleSub),
+    heatSimple.toggle,
+  );
 
   drawHints(t);
   syncSections();

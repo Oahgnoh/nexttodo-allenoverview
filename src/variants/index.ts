@@ -13,13 +13,14 @@ export function renderStyle(
   c: Copy,
   wide: boolean,
   dark: boolean,
+  simple = false,
 ): HTMLElement {
   switch (style) {
     case "ring":
-      return renderRing(s, c, wide, dark);
+      return renderRing(s, c, wide, dark, simple);
     case "masthead":
-      return renderMasthead(s, c, wide, dark);
+      return renderMasthead(s, c, wide, dark, simple);
     default:
-      return renderTiles(s, c, wide, dark);
+      return renderTiles(s, c, wide, dark, simple);
   }
 }

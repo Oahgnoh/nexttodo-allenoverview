@@ -622,6 +622,54 @@
   }
 }
 
+/* ---------- Simple mode: the four numbers only ---------- */
+
+/* The compact layout drops the rate chrome (bar, ring, masthead figure) and gives that room
+   back to the numbers. Each style keeps its own structure — tiles stay tiles, the quad stays
+   2 × 2, the columns stay in a row. */
+
+.nv-tiles.is-simple .nv-card {
+  padding: 8px 8px 10px;
+}
+
+.nv-tiles.is-simple.is-wide .nv-card {
+  padding: 10px 10px 12px;
+}
+
+.nv-ring.is-simple .nv-card {
+  padding: 13px 16px;
+}
+
+.nv-ring.is-simple .ring-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+}
+
+.nv-ring.is-simple .ring-num {
+  font-size: 23px;
+  line-height: 26px;
+}
+
+.nv-ring.is-simple.is-wide .ring-body {
+  gap: 0;
+}
+
+.nv-masthead.is-simple .nv-card {
+  display: block;
+}
+
+.nv-masthead.is-simple .mast-stats {
+  padding: 13px 16px 14px;
+}
+
+.nv-masthead.is-simple.is-wide .mast-stats {
+  padding: 13px 20px 14px;
+}
+
+.nv-masthead.is-simple .mast-cap {
+  display: none;
+}
+
 /* ---------- Desktop menu-bar mini window ---------- */
 
 /* The tray panel shares this markup with Next's top strip; it just has less room. Pull the

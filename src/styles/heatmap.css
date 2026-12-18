@@ -91,6 +91,21 @@
   column-gap: var(--hm-plot-gap);
 }
 
+/* Simple: the cells alone — one full-width row of weeks, no label gutter above or beside. */
+.hm.is-simple {
+  --hm-pad: 12px 16px;
+}
+
+.hm-plot.is-only-weeks {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+}
+
+.hm-plot.is-only-weeks .hm-weeks {
+  grid-column: 1;
+  grid-row: 1;
+}
+
 .hm-months {
   grid-column: 2;
   grid-row: 1;

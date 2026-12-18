@@ -7,10 +7,10 @@ import type { Copy } from "../strings";
 import type { Summary } from "../summary";
 import { barRow, ORDER, root, statCell } from "./parts";
 
-export function renderTiles(s: Summary, c: Copy, wide: boolean, dark: boolean): HTMLElement {
-  const el = root(s, c, "tiles", wide, dark);
+export function renderTiles(s: Summary, c: Copy, wide: boolean, dark: boolean, simple = false): HTMLElement {
+  const el = root(s, c, "tiles", wide, dark, simple);
   const grid = h("div", "tiles-grid");
   for (const key of ORDER) grid.append(statCell("tiles", key, s, c));
-  el.append(h("div", "nv-card", grid, barRow(s, c, wide)));
+  el.append(h("div", "nv-card", grid, ...(simple ? [] : [barRow(s, c, wide)])));
   return el;
 }

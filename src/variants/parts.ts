@@ -93,16 +93,21 @@ export function applyOverviewColors(el: HTMLElement, dark: boolean): void {
   set("--ov-done-stroke", colors.doneStroke);
 }
 
-/** The root every style shares: a container for `cqw` sizing, marked with the style and the density. */
+/** The root every style shares: a container for `cqw` sizing, marked with the style, the density
+ * and whether the compact "simple" layout is on. */
 export function root(
   s: Summary,
   c: Copy,
   style: Style,
   wide: boolean,
   dark: boolean,
+  simple = false,
 ): HTMLElement {
   const largest = Math.max(s.overdue, s.today, s.doneToday, s.plan);
-  const el = h("div", `nv nv-${style}${wide ? " is-wide" : ""}${largest >= TIGHT_FROM ? " is-tight" : ""}`);
+  const el = h(
+    "div",
+    `nv nv-${style}${wide ? " is-wide" : ""}${largest >= TIGHT_FROM ? " is-tight" : ""}${simple ? " is-simple" : ""}`,
+  );
   el.setAttribute("role", "group");
   el.setAttribute("aria-label", c.region);
   applyOverviewColors(el, dark);

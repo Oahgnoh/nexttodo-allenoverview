@@ -24,7 +24,9 @@ export interface CardInput {
 /** The enabled cards, in the order they stack at the top of Next. */
 export function renderCards(o: CardInput): HTMLElement[] {
   const cards: HTMLElement[] = [];
-  if (o.prefs.showOverview) cards.push(renderStyle(o.prefs.style, o.summary, copy(o.lang), o.wide, o.dark));
+  if (o.prefs.showOverview) {
+    cards.push(renderStyle(o.prefs.style, o.summary, copy(o.lang), o.wide, o.dark, o.prefs.overviewSimple));
+  }
   if (o.prefs.showHeatmap) {
     cards.push(
       renderHeatmap({
@@ -35,6 +37,7 @@ export function renderCards(o: CardInput): HTMLElement[] {
         today: o.today,
         lang: o.lang,
         dark: o.dark,
+        simple: o.prefs.heatSimple,
         years: o.years,
         onPickYear: o.onPickYear,
         onYear: o.onYear,
@@ -62,6 +65,8 @@ export function viewKey(v: ViewKey): string {
     v.prefs.style,
     v.prefs.showOverview,
     v.prefs.showHeatmap,
+    v.prefs.overviewSimple,
+    v.prefs.heatSimple,
     v.prefs.mode,
     v.prefs.palette,
     v.year,

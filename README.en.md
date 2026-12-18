@@ -8,8 +8,8 @@ Two cards at the top of **Next**: an **overview strip** and a **completion heatm
 
 ## What you get
 
-- **Overview strip**: overdue, to do today, done today and today's total at a glance, with today's completion rate. Three styles: Tinted tiles (default), Ring focus and Masthead.
-- **Completion heatmap**: every day's finished tasks laid out as a year calendar — the deeper the colour, the more done that day. Two layouts: Rolling year (default, the last 12 months) and Calendar year (Jan 1 – Dec 31); six palettes: Pine (default), Amber, Lake, Iris, Rose and Graphite.
+- **Overview strip**: overdue, to do today, done today and today's total at a glance, with today's completion rate. Three styles: Blocks (default), Quad and Columns; a simple mode shows just the four numbers.
+- **Completion heatmap**: every day's finished tasks laid out as a year calendar — the deeper the colour, the more done that day. Two layouts: Rolling year (default, the last 12 months) and Calendar year (Jan 1 – Dec 31); six palettes: Pine (default), Amber, Lake, Iris, Rose and Graphite. A simple mode keeps just the grid.
 - **Fits your theme**: light and dark are picked up automatically, Chinese and English are both supported, and phones and wide panels each get their own layout.
 - **Live preview in settings**: switch cards on and off and change style, layout or palette with the preview updating right beside you.
 - **Desktop menu-bar window**: the same cards, denser, in the Mac / Windows menu-bar mini window (API 1.2+).
@@ -18,9 +18,9 @@ Two cards at the top of **Next**: an **overview strip** and a **completion heatm
 
 ### Overview strip: three styles
 
-| Tinted tiles (default) | Ring focus | Masthead |
+| Blocks (default) | Quad | Columns |
 | :---: | :---: | :---: |
-| ![Tinted tiles](docs/overview-tiles.png) | ![Ring focus](docs/overview-ring.png) | ![Masthead](docs/overview-masthead.png) |
+| ![Blocks](docs/overview-tiles.png) | ![Quad](docs/overview-ring.png) | ![Columns](docs/overview-masthead.png) |
 
 ### Completion heatmap: two layouts
 
@@ -67,7 +67,7 @@ Updates are checked automatically; you can also download `plugin.zip` from [Rele
 
 ## Versions
 
-Currently **v1.8.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases) for the full history.
+Currently **v1.9.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases) for the full history.
 
 ## Development
 

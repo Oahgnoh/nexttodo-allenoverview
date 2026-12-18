@@ -14,8 +14,17 @@ function rule(s: Summary): HTMLElement {
   return bar;
 }
 
-export function renderMasthead(s: Summary, c: Copy, wide: boolean, dark: boolean): HTMLElement {
-  const el = root(s, c, "masthead", wide, dark);
+export function renderMasthead(s: Summary, c: Copy, wide: boolean, dark: boolean, simple = false): HTMLElement {
+  const el = root(s, c, "masthead", wide, dark, simple);
+
+  const stats = h("div", "mast-stats");
+  for (const key of ORDER) stats.append(statCell("masthead", key, s, c));
+
+  if (simple) {
+    // Compact: the four columns only — the masthead rate and the progress line go away.
+    el.append(h("div", "nv-card", stats));
+    return el;
+  }
 
   const muted = !s.hasPlan || s.pct === 0;
   const rate = h("div", `mast-rate${muted ? " is-muted" : ""}`);
@@ -34,9 +43,6 @@ export function renderMasthead(s: Summary, c: Copy, wide: boolean, dark: boolean
   top.setAttribute("role", "group");
   top.setAttribute("aria-label", spokenRate);
   top.title = spokenRate;
-
-  const stats = h("div", "mast-stats");
-  for (const key of ORDER) stats.append(statCell("masthead", key, s, c));
 
   el.append(h("div", "nv-card", top, rule(s), stats));
   return el;
