@@ -70,20 +70,6 @@
   }
 }
 
-/* The desktop menu-bar mini window: the same grid, less padding and a tighter foot. */
-.cards.is-tray .hm {
-  --hm-pad: 9px 12px 8px;
-  --hm-month-size: 10px;
-  --hm-foot-size: 10.5px;
-  --hm-legend: 6.5px;
-}
-
-.cards.is-tray .hm-months {
-  height: 12px;
-  line-height: 12px;
-  margin-bottom: 3px;
-}
-
 .hm-plot {
   display: grid;
   grid-template-columns: var(--hm-gutter) minmax(0, 1fr);

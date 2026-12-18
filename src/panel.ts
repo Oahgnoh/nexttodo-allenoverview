@@ -20,9 +20,6 @@ const WIDE_AT = 700;
 const ANSWER_MS = 10000;
 
 const mount = document.querySelector<HTMLElement>("#cards")!;
-// The desktop menu-bar mini window hosts the same cards under the `tray` panel id: draw them a
-// little tighter so both fit the small window without scrolling.
-if (nt.context.id === "tray") mount.classList.add("is-tray");
 let summary: Summary | null = null;
 let counts: Map<string, number> = new Map();
 let countsKey = "";

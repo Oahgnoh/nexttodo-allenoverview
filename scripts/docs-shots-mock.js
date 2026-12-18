@@ -105,7 +105,7 @@
     context: {
       plugin: "oahgnoh/nexttodo-allenoverview",
       place: "panel",
-      id: q.get("tray") === "1" ? "tray" : "overview",
+      id: "overview",
       user: "me",
       language: q.get("lang") === "en" ? "en" : "zh",
       theme: { base: dark ? "dark" : "light", controls: dark ? "dark" : "light", dark: dark },

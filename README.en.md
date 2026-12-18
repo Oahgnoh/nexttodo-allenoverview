@@ -1,6 +1,6 @@
 # Overview widgets
 
-Two cards at the top of **Next**: an **overview strip** and a **completion heatmap**, each of which can be switched off. The same cards, tighter, in the desktop menu-bar window. Read-only, with no page of its own.
+Two cards at the top of **Next**: an **overview strip** and a **completion heatmap**, each of which can be switched off. Read-only, with no page of its own.
 
 [中文](README.md)
 
@@ -12,7 +12,6 @@ Two cards at the top of **Next**: an **overview strip** and a **completion heatm
 - **Completion heatmap**: every day's finished tasks laid out as a year calendar — the deeper the colour, the more done that day. Two layouts: Rolling year (default, the last 12 months) and Calendar year (Jan 1 – Dec 31); six palettes: Pine (default), Amber, Lake, Iris, Rose and Graphite. A simple mode keeps just the grid.
 - **Fits your theme**: light and dark are picked up automatically, Chinese and English are both supported, and phones and wide panels each get their own layout.
 - **Live preview in settings**: switch cards on and off and change style, layout or palette with the preview updating right beside you.
-- **Desktop menu-bar window**: the same cards, denser, in the Mac / Windows menu-bar mini window (API 1.2+).
 
 ## Styles
 
@@ -40,10 +39,6 @@ Two cards at the top of **Next**: an **overview strip** and a **completion heatm
 
 ![Wide panel](docs/wide.png)
 
-### Desktop menu-bar window (compact)
-
-![Menu-bar window](docs/tray.png)
-
 ### Settings page
 
 ![Settings page](docs/settings.png)
@@ -63,11 +58,11 @@ Updates are checked automatically; you can also download `plugin.zip` from [Rele
 - **Only your own tasks count**: your own folders, plus tasks in shared folders you can edit that are unassigned or assigned to you; hidden plugin folders and read-only shares are left out.
 - **Done today** includes catch-ups and early finishes; **today's total** = to do today + done today; with nothing planned today the rate shows “—”.
 - **Permissions**: `read` only, nothing is ever written; display choices live in `nt.storage` and sync across your devices.
-- **Compatibility**: API 1.0, works on phones and computers.
+- **Compatibility**: API 1.2, works on phones and computers.
 
 ## Versions
 
-Currently **v1.9.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases) for the full history.
+Currently **v1.10.0**; see [Releases](https://github.com/Oahgnoh/nexttodo-allenoverview/releases) for the full history.
 
 ## Development
 
