@@ -1,6 +1,6 @@
 // What the three styles share: the order the four numbers are shown in, the card frame, one
-// number's cell, the fixed overview colours, and one bar for today whose two segments are what
-// is done and what is still to do.
+// number's cell, the fixed overview colours, and one bar for today — green for what is done, the
+// grey track for the rest.
 
 import { h } from "../dom";
 import type { Style } from "../prefs";
@@ -41,7 +41,6 @@ export interface OverviewColors {
   plan: ToneColors;
   zeroWash: string;
   track: string;
-  barToday: string;
   /** Bright end of the done tone: the bar and masthead line fill (a gradient), the ring's stroke
    * (solid — SVG strokes take no gradients). */
   doneFill: string;
@@ -60,7 +59,6 @@ export const OVERVIEW_COLORS: Record<"light" | "dark", OverviewColors> = {
     plan: { deep: "#6d28d9", wash: "#ede9fe" },
     zeroWash: "#f1f2f8",
     track: "#eef0f6",
-    barToday: "#ea580c",
     doneFill: "linear-gradient(90deg, #10b981, #34d399)",
     doneStroke: "#10b981",
   },
@@ -71,14 +69,12 @@ export const OVERVIEW_COLORS: Record<"light" | "dark", OverviewColors> = {
     plan: { deep: "#c4b5fd", wash: "#2c1b5c" },
     zeroWash: "#262a38",
     track: "#2b3040",
-    barToday: "#fb923c",
     doneFill: "linear-gradient(90deg, #34d399, #6ee7b7)",
     doneStroke: "#34d399",
   },
 };
 
-/** Writes the four tones, the zero wash, the track, the done fill and the bar's today segment onto
- * the strip. */
+/** Writes the four tones, the zero wash, the track and the done fill onto the strip. */
 export function applyOverviewColors(el: HTMLElement, dark: boolean): void {
   const colors = dark ? OVERVIEW_COLORS.dark : OVERVIEW_COLORS.light;
   const set = (name: string, value: string): void => el.style.setProperty(name, value);
@@ -88,7 +84,6 @@ export function applyOverviewColors(el: HTMLElement, dark: boolean): void {
   }
   set("--ov-zero-wash", colors.zeroWash);
   set("--ov-track", colors.track);
-  set("--ov-bar-today", colors.barToday);
   set("--ov-done-fill", colors.doneFill);
   set("--ov-done-stroke", colors.doneStroke);
 }
@@ -114,22 +109,14 @@ export function root(
   return el;
 }
 
-/** The segments of a bar or line for today: done today (green) and still due today (amber), each
- * sized by its share of today's total. Overdue is not part of it. */
-export function barSegments(s: Summary): HTMLElement[] {
-  if (!s.hasPlan) return [];
-  const segs: Array<[string, number]> = [
-    ["done", s.doneToday],
-    ["today", s.today],
-  ];
-  const parts: HTMLElement[] = [];
-  for (const [name, value] of segs) {
-    if (value <= 0) continue;
-    const seg = h("i", `nv-seg nv-seg-${name}`);
-    seg.style.flexGrow = String(value);
-    parts.push(seg);
-  }
-  return parts;
+/** The green fill of today's bar: one segment sized by today's completion rate, over a grey track
+ * that is simply the rest. What is still due today keeps no colour of its own, and overdue is not
+ * part of the bar at all. */
+export function barFill(s: Summary): HTMLElement[] {
+  if (!s.hasPlan || s.doneToday <= 0) return [];
+  const seg = h("i", "nv-seg nv-seg-done");
+  seg.style.width = `${(s.doneToday / s.plan) * 100}%`;
+  return [seg];
 }
 
 /** One bar for today with today's rate beside it: the one piece of the bar a screen reader hears. */
@@ -137,7 +124,7 @@ export function barRow(s: Summary, c: Copy, wide: boolean): HTMLElement {
   const row = h("div", "nv-progress");
   const bar = h("div", "nv-bar");
   bar.setAttribute("aria-hidden", "true");
-  bar.append(...barSegments(s));
+  bar.append(...barFill(s));
   const rate = c.progress(s);
   const pct = h("span", `nv-pct${!s.hasPlan || s.pct === 0 ? " is-muted" : ""}`, c.pct(s, wide));
   pct.title = rate;

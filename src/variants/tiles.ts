@@ -1,6 +1,7 @@
 // A · Tinted tiles: four soft tinted tiles for today's numbers, each numeral in its tone's deep
-// colour, and one bar underneath showing what is done and what is still due today, with today's
-// completion rate beside it. The calm default, closest to the heatmap's colour language.
+// colour, and one bar underneath — green for what is done today, the grey track for the rest —
+// with today's completion rate beside it. The calm default, closest to the heatmap's colour
+// language.
 
 import { h } from "../dom";
 import type { Copy } from "../strings";

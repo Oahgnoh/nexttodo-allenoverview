@@ -82,11 +82,11 @@ export function settingsText(lang: Lang): SettingsText {
     overviewSection: "概览数字条",
     styleRow: "样式",
     styleNames: { tiles: "色块", ring: "四宫格", masthead: "分栏" },
-    styleHints: {
-      tiles: "四块浅底格配同色数字，底条看今日完成与待办。",
-      ring: "四个数字 2×2 排布，进度环突出今日完成率。",
-      masthead: "一排四栏数字，大号完成率在上方。",
-    },
+      styleHints: {
+        tiles: "四块浅底格配同色数字，底条是今日完成进度。",
+        ring: "四个数字 2×2 排布，进度环突出今日完成率。",
+        masthead: "一排四栏数字，大号完成率在上方。",
+      },
     overviewSimpleRow: "简洁版",
     overviewSimpleSub: "去掉完成率，只看四个数字",
     heatSection: "完成热力图",

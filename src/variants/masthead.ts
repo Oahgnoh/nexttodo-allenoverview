@@ -5,12 +5,12 @@
 import { h } from "../dom";
 import type { Copy } from "../strings";
 import type { Summary } from "../summary";
-import { barSegments, ORDER, root, silent, statCell } from "./parts";
+import { barFill, ORDER, root, silent, statCell } from "./parts";
 
 function rule(s: Summary): HTMLElement {
   const bar = h("div", "mast-bar");
   bar.setAttribute("aria-hidden", "true");
-  bar.append(...barSegments(s));
+  bar.append(...barFill(s));
   return bar;
 }
 

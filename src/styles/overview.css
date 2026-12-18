@@ -71,9 +71,8 @@
   white-space: nowrap;
 }
 
-/* One bar for today: done today (green) and still due today (amber), each a share of today's
-   total, so a full bar means today is finished. Overdue keeps its own column and stays out of the
-   bar. */
+/* One bar for today: green for what is done, the grey track behind it for the rest. A full bar
+   means today is finished. Overdue keeps its own column and stays out of the bar. */
 .nv .nv-progress {
   display: flex;
   align-items: center;
@@ -84,7 +83,6 @@
 .nv .nv-bar {
   flex: 1;
   display: flex;
-  gap: 2px;
   height: 6px;
   border-radius: 999px;
   overflow: hidden;
@@ -92,16 +90,12 @@
 }
 
 .nv .nv-seg {
-  flex: 0 0 0;
+  flex: 0 0 auto;
   min-width: 3px;
 }
 
 .nv .nv-seg-done {
   background: var(--ov-done-fill);
-}
-
-.nv .nv-seg-today {
-  background: var(--ov-bar-today);
 }
 
 .nv .nv-pct {
@@ -265,10 +259,6 @@
 
 .nv-ring .ring-arc.ring-done {
   stroke: var(--ov-done-stroke);
-}
-
-.nv-ring .ring-arc.ring-today {
-  stroke: var(--ov-bar-today);
 }
 
 .nv-ring .ring-center {
@@ -473,7 +463,6 @@
 
 .nv-masthead .mast-bar {
   display: flex;
-  gap: 2px;
   height: 4px;
   background: var(--ov-track);
 }

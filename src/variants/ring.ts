@@ -1,5 +1,5 @@
 // B · Ring focus: a ring on the left answers "how much of today is done" at a glance — green for
-// what was finished, amber for what is still due — with the rate in its centre. The four numbers
+// what was finished, the grey track for the rest — with the rate in its centre. The four numbers
 // sit beside it, 2 × 2 on a narrow panel and in one row divided by hairlines when wide.
 
 import { h } from "../dom";
@@ -11,10 +11,11 @@ const NS = "http://www.w3.org/2000/svg";
 const RADIUS = 26;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const STROKE = 6.4;
-/** Length left between the two arcs so their round caps never touch. */
-const GAP = 8;
-/** The shortest arc still drawn when a segment is tiny; its round caps make it a visible dot. */
+/** The shortest arc still drawn when the rate is tiny; its round caps make it a visible dot. */
 const MIN_ARC = 0.5;
+/** Drawn in place of the full circumference at 100%: a dash array equal to the circumference
+ * drops the arc (SVG bug). */
+const FULL = CIRCUMFERENCE - 0.02;
 
 function ring(s: Summary, c: Copy): HTMLElement {
   const wrap = h("div", "ring");
@@ -35,38 +36,14 @@ function ring(s: Summary, c: Copy): HTMLElement {
 
   svg.append(circle("ring-track"));
 
-  if (s.hasPlan) {
-    const arc = (cls: string, startFrac: number, len: number): void => {
-      const node = circle(`ring-arc ${cls}`);
-      node.setAttribute("stroke-linecap", "round");
-      node.setAttribute("stroke-dasharray", `${len} ${CIRCUMFERENCE - len}`);
-      node.setAttribute("stroke-dashoffset", String(-CIRCUMFERENCE * startFrac));
-      node.setAttribute("transform", "rotate(-90 32 32)");
-      svg.append(node);
-    };
+  if (s.hasPlan && s.doneToday > 0) {
+    const node = circle("ring-arc ring-done");
+    node.setAttribute("stroke-linecap", "round");
     const doneFrac = s.doneToday / s.plan;
-    if (s.doneToday > 0 && s.today > 0) {
-      const doneLen = doneFrac * CIRCUMFERENCE;
-      const todayLen = (1 - doneFrac) * CIRCUMFERENCE;
-      // Each arc gives up half the gap at both ends; round caps reach 3.2 px into it. A segment
-      // shorter than the full gap narrows the gap instead, so both lengths stay positive: a
-      // negative dash length is ignored and the arc would cover the whole ring.
-      const gap = Math.max(0, Math.min(GAP, Math.min(doneLen, todayLen) - MIN_ARC));
-      const half = gap / 2 / CIRCUMFERENCE;
-      // The longer arc goes underneath, so a sliver's dot stays visible when the gap is narrowed
-      // below the round caps' reach.
-      if (doneLen <= todayLen) {
-        arc("ring-today", doneFrac + half, todayLen - gap);
-        arc("ring-done", half, doneLen - gap);
-      } else {
-        arc("ring-done", half, doneLen - gap);
-        arc("ring-today", doneFrac + half, todayLen - gap);
-      }
-    } else if (s.doneToday > 0) {
-      arc("ring-done", 0, CIRCUMFERENCE - 0.02);
-    } else {
-      arc("ring-today", 0, CIRCUMFERENCE - 0.02);
-    }
+    const len = doneFrac >= 1 ? FULL : Math.max(MIN_ARC, doneFrac * CIRCUMFERENCE);
+    node.setAttribute("stroke-dasharray", `${len} ${CIRCUMFERENCE - len}`);
+    node.setAttribute("transform", "rotate(-90 32 32)");
+    svg.append(node);
   }
 
   const muted = !s.hasPlan || s.pct === 0;
