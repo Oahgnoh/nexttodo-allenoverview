@@ -4,15 +4,15 @@
     "en": "Overview widgets"
   },
   "description": {
-    "zh": "“接下来”顶部的两张只读卡片：概览数字条与完成热力图，可分别开关",
-    "en": "Two read-only, switchable cards at the top of Next: an overview strip and a completion heatmap"
+    "zh": "“接下来”顶部与桌面菜单栏小窗的两张只读卡片：概览数字条与完成热力图，可分别开关",
+    "en": "Two read-only cards for Next and the menu-bar window: an overview strip and a completion heatmap"
   },
   "author": {
     "name": "Oahgnoh",
     "url": "https://github.com/Oahgnoh"
   },
-  "version": "1.7.0",
-  "api": "1.0",
+  "version": "1.8.0",
+  "api": "1.2",
   "license": "MIT",
   "categories": [
     "stats"
@@ -29,6 +29,11 @@
     {
       "id": "overview",
       "at": "next",
+      "file": "panel.html"
+    },
+    {
+      "id": "tray",
+      "at": "tray",
       "file": "panel.html"
     }
   ],

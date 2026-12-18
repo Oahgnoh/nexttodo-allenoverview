@@ -35,3 +35,8 @@
   flex-direction: column;
   gap: 10px;
 }
+
+/* The desktop menu-bar mini window is short on room: tighten the stack and the cards with it. */
+.cards.is-tray {
+  gap: 8px;
+}

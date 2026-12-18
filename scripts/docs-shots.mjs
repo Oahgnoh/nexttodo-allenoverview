@@ -54,6 +54,7 @@ const SHOTS = [
   { file: "hero.png", q: "style=tiles&heat=1", w: 362 },
   { file: "dark.png", q: "style=tiles&heat=1&dark=1", w: 362 },
   { file: "wide.png", q: "style=tiles&heat=1&wide=1", w: 702 },
+  { file: "tray.png", q: "style=tiles&heat=1&tray=1", w: 362 },
   { file: "settings.png", q: "page=settings", w: 430 },
 ];
 
